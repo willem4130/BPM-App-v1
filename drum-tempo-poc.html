@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drum Tempo POC - Latency & Detection Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .bpm-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .bpm-value {
+            font-size: 72px;
+            font-weight: bold;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .bpm-label {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .status {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .status.error {
+            background: rgba(255, 0, 0, 0.3);
+        }
+        
+        .status.success {
+            background: rgba(0, 255, 0, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .visualizer {
+            width: 100%;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .beat-indicator {
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            background: yellow;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        
+        .beat-indicator.active {
+            opacity: 1;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥁 Drum Tempo Detection POC</h1>
+        
+        <div id="status" class="status">
+            Click "Start Audio" to begin
+        </div>
+        
+        <div class="bpm-display">
+            <div class="bpm-value" id="bpmValue">--</div>
+            <div class="bpm-label">BPM</div>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-label">Audio Latency</div>
+                <div class="metric-value" id="latency">-- ms</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Processing Time</div>
+                <div class="metric-value" id="processing">-- ms</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Confidence</div>
+                <div class="metric-value" id="confidence">--%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Buffer Size</div>
+                <div class="metric-value" id="bufferSize">--</div>
+            </div>
+        </div>
+        
+        <div class="visualizer">
+            <canvas id="waveform"></canvas>
+            <div class="beat-indicator" id="beatIndicator"></div>
+        </div>
+        
+        <button id="startBtn" onclick="startAudio()">Start Audio</button>
+        <button id="calibrateBtn" onclick="calibrate()" disabled>Calibrate (Tap 4 beats)</button>
+        
+        <div style="margin-top: 20px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-size: 14px;">
+                Sensitivity: <span id="sensitivityValue">30%</span>
+            </label>
+            <input type="range" id="sensitivity" min="10" max="90" value="30" 
+                   style="width: 100%; cursor: pointer;"
+                   oninput="updateSensitivity(this.value)">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; margin-top: 5px;">
+                <span>Less Sensitive</span>
+                <span>More Sensitive</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-size: 14px;">
+                Stability: <span id="stabilityValue">50%</span>
+            </label>
+            <input type="range" id="stability" min="20" max="80" value="50" 
+                   style="width: 100%; cursor: pointer;"
+                   oninput="updateStability(this.value)">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; margin-top: 5px;">
+                <span>Quick Response</span>
+                <span>Smooth & Stable</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-size: 14px;">
+                BPM Precision: <span id="precisionValue">2 decimals</span>
+            </label>
+            <input type="range" id="precision" min="0" max="5" value="2" 
+                   style="width: 100%; cursor: pointer;"
+                   oninput="updatePrecision(this.value)">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; margin-top: 5px;">
+                <span>0</span>
+                <span>1</span>
+                <span>2</span>
+                <span>3</span>
+                <span>4</span>
+                <span>5</span>
+            </div>
+        </div>
+        
+        <div class="info">
+            <strong>Testing:</strong><br>
+            • Web Audio API latency on your device<br>
+            • Onset detection for drum beats<br>
+            • Real-time tempo calculation<br>
+            • Processing performance metrics<br><br>
+            <strong>Try:</strong> Tap on a surface or play drums near mic
+        </div>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let analyser = null;
+        let source = null;
+        let processor = null;
+        let isRunning = false;
+        
+        // Tempo detection variables
+        let lastOnsetTime = 0;
+        let beatIntervals = [];
+        let currentBPM = 0;
+        let calibrationBeats = [];
+        let isCalibrating = false;
+        let bpmDecimals = 2; // Default to 2 decimal places
+        
+        // Performance metrics
+        let latencyEstimate = 0;
+        let processingTime = 0;
+        let confidence = 0;
+        
+        // Onset detection parameters
+        const ONSET_THRESHOLD = 0.015; // Much more sensitive for desktop tapping
+        const MIN_INTERVAL_MS = 200; // Minimum time between beats (300 BPM max)
+        const MAX_INTERVAL_MS = 2000; // Maximum time between beats (30 BPM min)
+        let HISTORY_SIZE = 4; // Number of intervals to average (controlled by stability)
+        let outlierThreshold = 0.3; // How much deviation from average is allowed (30%)
+        
+        // Debug mode
+        let debugMode = true;
+        let peakHistory = [];
+        let maxPeak = 0;
+        let sensitivityMultiplier = 0.38; // Default 30% sensitivity = 0.38 multiplier
+        
+        async function startAudio() {
+            const startBtn = document.getElementById('startBtn');
+            const calibrateBtn = document.getElementById('calibrateBtn');
+            const status = document.getElementById('status');
+            
+            try {
+                startBtn.disabled = true;
+                status.textContent = 'Requesting microphone access...';
+                status.className = 'status';
+                
+                // Create audio context with low latency hint
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    latencyHint: 'interactive',
+                    sampleRate: 48000
+                });
+                
+                // Estimate base latency
+                latencyEstimate = Math.round(audioContext.baseLatency * 1000);
+                document.getElementById('latency').textContent = latencyEstimate + ' ms';
+                
+                // Get microphone input
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        latency: 0
+                    }
+                });
+                
+                source = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                analyser.smoothingTimeConstant = 0;
+                
+                // Try to use AudioWorklet for lower latency
+                if (audioContext.audioWorklet) {
+                    try {
+                        // Create inline worklet processor
+                        const processorCode = `
+                            class TempoProcessor extends AudioWorkletProcessor {
+                                constructor() {
+                                    super();
+                                    this.previousEnergy = 0;
+                                }
+                                
+                                process(inputs, outputs, parameters) {
+                                    const input = inputs[0];
+                                    if (input && input[0]) {
+                                        const samples = input[0];
+                                        let energy = 0;
+                                        
+                                        // Calculate RMS energy
+                                        for (let i = 0; i < samples.length; i++) {
+                                            energy += samples[i] * samples[i];
+                                        }
+                                        energy = Math.sqrt(energy / samples.length);
+                                        
+                                        // Simple onset detection
+                                        const delta = energy - this.previousEnergy;
+                                        if (delta > 0.1 && energy > 0.05) {
+                                            this.port.postMessage({
+                                                type: 'onset',
+                                                energy: energy,
+                                                delta: delta,
+                                                time: currentTime
+                                            });
+                                        }
+                                        
+                                        this.previousEnergy = energy * 0.9; // Decay factor
+                                    }
+                                    return true;
+                                }
+                            }
+                            registerProcessor('tempo-processor', TempoProcessor);
+                        `;
+                        
+                        const blob = new Blob([processorCode], { type: 'application/javascript' });
+                        const workletUrl = URL.createObjectURL(blob);
+                        await audioContext.audioWorklet.addModule(workletUrl);
+                        
+                        processor = new AudioWorkletNode(audioContext, 'tempo-processor');
+                        processor.port.onmessage = handleOnset;
+                        source.connect(processor);
+                        processor.connect(audioContext.destination);
+                        
+                        document.getElementById('bufferSize').textContent = '128';
+                        status.textContent = 'AudioWorklet active - Low latency mode';
+                        status.className = 'status success';
+                    } catch (workletError) {
+                        console.error('AudioWorklet failed:', workletError);
+                        setupScriptProcessor();
+                    }
+                } else {
+                    setupScriptProcessor();
+                }
+                
+                source.connect(analyser);
+                
+                startBtn.textContent = 'Stop Audio';
+                startBtn.disabled = false;
+                startBtn.onclick = stopAudio;
+                calibrateBtn.disabled = false;
+                isRunning = true;
+                
+                // Start visualizer
+                visualize();
+                
+                // Start onset detection fallback
+                if (!processor) {
+                    detectOnsets();
+                }
+                
+            } catch (error) {
+                console.error('Error starting audio:', error);
+                status.textContent = `Error: ${error.message}`;
+                status.className = 'status error';
+                startBtn.disabled = false;
+            }
+        }
+        
+        function setupScriptProcessor() {
+            // Fallback to ScriptProcessor
+            const bufferSize = 2048;
+            processor = audioContext.createScriptProcessor(bufferSize, 1, 1);
+            processor.onaudioprocess = processAudio;
+            source.connect(processor);
+            processor.connect(audioContext.destination);
+            
+            document.getElementById('bufferSize').textContent = bufferSize.toString();
+            document.getElementById('status').textContent = 'ScriptProcessor fallback - Higher latency';
+            document.getElementById('status').className = 'status';
+        }
+        
+        function processAudio(e) {
+            const startTime = performance.now();
+            const inputBuffer = e.inputBuffer.getChannelData(0);
+            
+            // Calculate peak amplitude instead of RMS for better transient detection
+            let peak = 0;
+            for (let i = 0; i < inputBuffer.length; i++) {
+                const absValue = Math.abs(inputBuffer[i]);
+                if (absValue > peak) {
+                    peak = absValue;
+                }
+            }
+            
+            // Track max peak for adaptive threshold
+            if (peak > maxPeak) {
+                maxPeak = peak;
+            }
+            
+            // Adaptive threshold based on recent peak history
+            const adaptiveThreshold = maxPeak > 0.01 ? maxPeak * sensitivityMultiplier : ONSET_THRESHOLD;
+            
+            // Debug output
+            if (debugMode && peak > adaptiveThreshold * 0.5) {
+                console.log('Peak:', peak.toFixed(4), 'Threshold:', adaptiveThreshold.toFixed(4), 'Max:', maxPeak.toFixed(4));
+            }
+            
+            // Detect onset with peak detection
+            if (peak > adaptiveThreshold) {
+                const now = Date.now();
+                if (now - lastOnsetTime > MIN_INTERVAL_MS) {
+                    console.log('🥁 BEAT DETECTED! Peak:', peak.toFixed(4), 'Threshold:', adaptiveThreshold.toFixed(4));
+                    handleOnset({ data: { type: 'onset', energy: peak, time: now } });
+                    // Decay max peak after successful detection to prevent stuck threshold
+                    maxPeak *= 0.85;
+                }
+            }
+            
+            // Slowly decay max peak to adapt to changing input levels
+            maxPeak *= 0.9995;
+            
+            processingTime = Math.round(performance.now() - startTime);
+            document.getElementById('processing').textContent = processingTime + ' ms';
+        }
+        
+        function detectOnsets() {
+            if (!isRunning) return;
+            
+            const startTime = performance.now();
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Float32Array(bufferLength);
+            analyser.getFloatTimeDomainData(dataArray);
+            
+            // Calculate peak amplitude for better transient detection
+            let peak = 0;
+            for (let i = 0; i < bufferLength; i++) {
+                const absValue = Math.abs(dataArray[i]);
+                if (absValue > peak) {
+                    peak = absValue;
+                }
+            }
+            
+            // Track max peak for adaptive threshold
+            if (peak > maxPeak) {
+                maxPeak = peak;
+            }
+            
+            // Adaptive threshold based on recent peak history
+            const adaptiveThreshold = maxPeak > 0.01 ? maxPeak * 0.3 : ONSET_THRESHOLD;
+            
+            // Debug output
+            if (debugMode && peak > adaptiveThreshold * 0.5) {
+                console.log('Analyser Peak:', peak.toFixed(4), 'Threshold:', adaptiveThreshold.toFixed(4), 'Max:', maxPeak.toFixed(4));
+            }
+            
+            // Detect onset with peak detection
+            if (peak > adaptiveThreshold) {
+                const now = Date.now();
+                if (now - lastOnsetTime > MIN_INTERVAL_MS) {
+                    console.log('🥁 BEAT DETECTED! Peak:', peak.toFixed(4), 'Threshold:', adaptiveThreshold.toFixed(4));
+                    handleOnset({ data: { type: 'onset', energy: peak, time: now } });
+                    // Decay max peak after successful detection to prevent stuck threshold
+                    maxPeak *= 0.85;
+                }
+            }
+            
+            // Slowly decay max peak to adapt to changing input levels
+            maxPeak *= 0.9995;
+            
+            processingTime = Math.round(performance.now() - startTime);
+            document.getElementById('processing').textContent = processingTime + ' ms';
+            
+            requestAnimationFrame(detectOnsets);
+        }
+        
+        function handleOnset(event) {
+            const now = Date.now();
+            
+            // Flash beat indicator
+            const indicator = document.getElementById('beatIndicator');
+            indicator.style.left = Math.random() * 96 + '%';
+            indicator.classList.add('active');
+            setTimeout(() => indicator.classList.remove('active'), 100);
+            
+            if (isCalibrating) {
+                calibrationBeats.push(now);
+                const status = document.getElementById('status');
+                status.textContent = `Calibrating: ${calibrationBeats.length}/4 beats`;
+                
+                if (calibrationBeats.length >= 4) {
+                    finishCalibration();
+                }
+                return;
+            }
+            
+            // Calculate interval
+            if (lastOnsetTime > 0) {
+                const interval = now - lastOnsetTime;
+                
+                if (interval >= MIN_INTERVAL_MS && interval <= MAX_INTERVAL_MS) {
+                    // Check for outliers if we have history
+                    let isOutlier = false;
+                    if (beatIntervals.length >= 2) {
+                        const recentAvg = beatIntervals.reduce((a, b) => a + b) / beatIntervals.length;
+                        const deviation = Math.abs(interval - recentAvg) / recentAvg;
+                        isOutlier = deviation > outlierThreshold;
+                        
+                        if (isOutlier) {
+                            console.log('⚠️ Outlier rejected:', interval + 'ms', 'Deviation:', (deviation * 100).toFixed(1) + '%');
+                        }
+                    }
+                    
+                    // Only add if not an outlier
+                    if (!isOutlier) {
+                        beatIntervals.push(interval);
+                        
+                        // Keep only recent intervals
+                        if (beatIntervals.length > HISTORY_SIZE) {
+                            beatIntervals.shift();
+                        }
+                        
+                        // Calculate weighted average BPM (recent beats weighted more)
+                        if (beatIntervals.length >= 2) {
+                            // Create weights that favor recent beats
+                            const weights = beatIntervals.map((_, i) => Math.pow(1.5, i));
+                            const weightSum = weights.reduce((a, b) => a + b);
+                            const weightedAvg = beatIntervals.reduce((acc, val, i) => {
+                                return acc + (val * weights[i] / weightSum);
+                            }, 0);
+                            
+                            currentBPM = 60000 / weightedAvg; // Keep full precision
+                            
+                            // Calculate confidence based on interval consistency
+                            const variance = beatIntervals.reduce((acc, val) => {
+                                return acc + Math.pow(val - weightedAvg, 2);
+                            }, 0) / beatIntervals.length;
+                            const stdDev = Math.sqrt(variance);
+                            confidence = Math.max(0, Math.min(100, 100 - (stdDev / weightedAvg * 100)));
+                            
+                            // Update display with configurable decimal places
+                            document.getElementById('bpmValue').textContent = currentBPM.toFixed(bpmDecimals);
+                            document.getElementById('confidence').textContent = Math.round(confidence) + '%';
+                            
+                            console.log('📊 BPM:', currentBPM.toFixed(bpmDecimals), 'Intervals:', beatIntervals.length, 'Confidence:', Math.round(confidence) + '%');
+                        }
+                    }
+                }
+            }
+            
+            lastOnsetTime = now;
+        }
+        
+        function updateSensitivity(value) {
+            // Higher value = more sensitive (lower threshold)
+            // Range from 0.5 (least sensitive) to 0.1 (most sensitive)
+            sensitivityMultiplier = 0.5 - (value / 100 * 0.4);
+            document.getElementById('sensitivityValue').textContent = value + '%';
+            console.log('Sensitivity updated:', value + '%', 'Multiplier:', sensitivityMultiplier.toFixed(2));
+            // Don't reset max peak, just let it adapt
+        }
+        
+        function updateStability(value) {
+            // Higher value = more stable (more history, stricter outlier rejection)
+            // History size: 2-8 beats
+            HISTORY_SIZE = Math.round(2 + (value / 100 * 6));
+            // Outlier threshold: 50% (quick) to 15% (stable)
+            outlierThreshold = 0.5 - (value / 100 * 0.35);
+            
+            document.getElementById('stabilityValue').textContent = value + '%';
+            console.log('Stability updated:', value + '%', 'History:', HISTORY_SIZE, 'Outlier threshold:', outlierThreshold.toFixed(2));
+            
+            // Trim beat intervals to new history size
+            if (beatIntervals.length > HISTORY_SIZE) {
+                beatIntervals = beatIntervals.slice(-HISTORY_SIZE);
+            }
+        }
+        
+        function updatePrecision(value) {
+            bpmDecimals = parseInt(value);
+            const label = value === '0' ? 'No decimals' : value === '1' ? '1 decimal' : value + ' decimals';
+            document.getElementById('precisionValue').textContent = label;
+            
+            // Update display immediately if we have a BPM
+            if (currentBPM > 0) {
+                document.getElementById('bpmValue').textContent = currentBPM.toFixed(bpmDecimals);
+            }
+            
+            console.log('Precision updated:', bpmDecimals, 'decimal places');
+        }
+        
+        function calibrate() {
+            isCalibrating = true;
+            calibrationBeats = [];
+            document.getElementById('status').textContent = 'Tap 4 beats on the beat...';
+            document.getElementById('calibrateBtn').disabled = true;
+        }
+        
+        function finishCalibration() {
+            isCalibrating = false;
+            
+            if (calibrationBeats.length >= 2) {
+                const intervals = [];
+                for (let i = 1; i < calibrationBeats.length; i++) {
+                    intervals.push(calibrationBeats[i] - calibrationBeats[i-1]);
+                }
+                
+                const avgInterval = intervals.reduce((a, b) => a + b) / intervals.length;
+                const calibratedBPM = 60000 / avgInterval;
+                
+                document.getElementById('status').textContent = `Calibrated: ${calibratedBPM.toFixed(bpmDecimals)} BPM`;
+                document.getElementById('status').className = 'status success';
+                
+                // Reset detection with calibrated tempo
+                beatIntervals = [avgInterval];
+                currentBPM = calibratedBPM;
+                document.getElementById('bpmValue').textContent = calibratedBPM.toFixed(bpmDecimals);
+            }
+            
+            document.getElementById('calibrateBtn').disabled = false;
+        }
+        
+        function visualize() {
+            if (!isRunning) return;
+            
+            const canvas = document.getElementById('waveform');
+            const canvasCtx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = canvas.offsetHeight;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+            
+            canvasCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            canvasCtx.fillRect(0, 0, width, height);
+            
+            canvasCtx.lineWidth = 2;
+            canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            canvasCtx.beginPath();
+            
+            const sliceWidth = width / bufferLength;
+            let x = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * height / 2;
+                
+                if (i === 0) {
+                    canvasCtx.moveTo(x, y);
+                } else {
+                    canvasCtx.lineTo(x, y);
+                }
+                
+                x += sliceWidth;
+            }
+            
+            canvasCtx.stroke();
+            requestAnimationFrame(visualize);
+        }
+        
+        function stopAudio() {
+            isRunning = false;
+            
+            if (source) {
+                source.disconnect();
+                source.mediaStream.getTracks().forEach(track => track.stop());
+            }
+            
+            if (processor) {
+                processor.disconnect();
+            }
+            
+            if (audioContext) {
+                audioContext.close();
+            }
+            
+            const startBtn = document.getElementById('startBtn');
+            startBtn.textContent = 'Start Audio';
+            startBtn.onclick = startAudio;
+            startBtn.disabled = false;
+            
+            document.getElementById('calibrateBtn').disabled = true;
+            document.getElementById('status').textContent = 'Audio stopped';
+            document.getElementById('status').className = 'status';
+            
+            // Reset displays
+            document.getElementById('bpmValue').textContent = '--';
+            document.getElementById('latency').textContent = '-- ms';
+            document.getElementById('processing').textContent = '-- ms';
+            document.getElementById('confidence').textContent = '--%';
+            document.getElementById('bufferSize').textContent = '--';
+        }
+        
+        // Add device info to help with testing
+        window.addEventListener('load', () => {
+            const info = document.querySelector('.info');
+            const userAgent = navigator.userAgent;
+            let device = 'Unknown device';
+            
+            if (/iPhone|iPad|iPod/.test(userAgent)) {
+                device = 'iOS Device';
+            } else if (/Android/.test(userAgent)) {
+                device = 'Android Device';
+            } else if (/Mac/.test(userAgent)) {
+                device = 'macOS';
+            } else if (/Windows/.test(userAgent)) {
+                device = 'Windows';
+            }
+            
+            info.innerHTML += `<br><strong>Device:</strong> ${device}`;
+        });
+    </script>
+</body>
+</html>
