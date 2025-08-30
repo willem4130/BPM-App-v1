@@ -21,6 +21,7 @@ import { useBPMSmoothing } from '../../hooks/useBPMSmoothing';
 import PrecisionBPMDisplay, { CompactBPMDisplay } from '../../components/display/PrecisionBPMDisplay';
 import ConfidenceIndicator from '../../components/display/ConfidenceIndicator';
 import TempoModeSelector from '../../components/display/TempoModeSelector';
+import TapTempo from '../../components/controls/TapTempo';
 import type { TempoData, AudioMetrics } from '../../lib/audio/AudioWorkletManager';
 import type { TempoModeConfig } from '../../components/display/TempoModeSelector';
 
@@ -84,6 +85,16 @@ export default function TempoPage() {
 
   // Settings panel visibility
   const [showSettings, setShowSettings] = useState(false);
+
+  // Handle tap tempo BPM change
+  const handleTapTempoBPM = useCallback((bpm: number) => {
+    setModeConfig(prev => ({
+      ...prev,
+      mode: 'target',
+      targetBPM: Math.round(bpm),
+      tolerance: prev.tolerance || 5
+    }));
+  }, []);
 
   // Initialize audio system
   const initializeAudio = useCallback(async () => {
@@ -223,11 +234,15 @@ export default function TempoPage() {
 
       switch (event.key.toLowerCase()) {
         case ' ':
-          event.preventDefault();
-          if (appState.isRunning) {
-            stopAudio();
-          } else {
-            startAudio();
+          // Only handle spacebar for start/stop if not in target mode or settings are closed
+          // TapTempo component handles spacebar when in target mode and settings are open
+          if (modeConfig.mode !== 'target' || !showSettings) {
+            event.preventDefault();
+            if (appState.isRunning) {
+              stopAudio();
+            } else {
+              startAudio();
+            }
           }
           break;
         case 'f':
@@ -260,7 +275,7 @@ export default function TempoPage() {
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
     };
-  }, [appState.isRunning, startAudio, stopAudio, toggleFullscreen]);
+  }, [appState.isRunning, startAudio, stopAudio, toggleFullscreen, modeConfig.mode, showSettings]);
 
   // Theme class
   const themeClass = `bpm-theme-${theme}`;
@@ -473,6 +488,23 @@ export default function TempoPage() {
                   onConfigChange={setModeConfig}
                   compact={true}
                 />
+
+                {/* Tap Tempo for Target Mode */}
+                {modeConfig.mode === 'target' && (
+                  <div className="bg-gray-700 rounded-lg p-4">
+                    <h4 className="text-md font-medium text-white mb-3">Tap Tempo</h4>
+                    <p className="text-sm text-gray-300 mb-4">
+                      Tap the button or use spacebar to set the target BPM
+                    </p>
+                    <TapTempo
+                      onBPMChange={handleTapTempoBPM}
+                      targetBPM={modeConfig.targetBPM}
+                      size="medium"
+                      theme={theme}
+                      showDetails={true}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -505,10 +537,16 @@ export default function TempoPage() {
             <div className="mt-6 pt-6 border-t border-gray-700">
               <h3 className="text-lg font-semibold text-white mb-3">Keyboard Shortcuts</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-300">
-                <div><kbd className="bg-gray-700 px-1 rounded">Space</kbd> Start/Stop detection</div>
+                <div><kbd className="bg-gray-700 px-1 rounded">Space</kbd> Start/Stop detection{modeConfig.mode === 'target' ? ' / Tap tempo' : ''}</div>
                 <div><kbd className="bg-gray-700 px-1 rounded">F</kbd> Toggle fullscreen</div>
                 <div><kbd className="bg-gray-700 px-1 rounded">S</kbd> Toggle settings</div>
                 <div><kbd className="bg-gray-700 px-1 rounded">1-5</kbd> Switch themes</div>
+                {modeConfig.mode === 'target' && (
+                  <>
+                    <div><kbd className="bg-gray-700 px-1 rounded">Enter</kbd> Tap tempo</div>
+                    <div><kbd className="bg-gray-700 px-1 rounded">Esc</kbd> Reset tap tempo</div>
+                  </>
+                )}
               </div>
             </div>
           </div>
