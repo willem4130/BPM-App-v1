@@ -1,0 +1,1397 @@
+{
+  "testConfig": {
+    "sessionCount": 10,
+    "devicesPerSession": 4,
+    "testDuration": 30000,
+    "reportInterval": 30000
+  },
+  "duration": 33904,
+  "connections": {
+    "total": 40,
+    "successful": 40,
+    "successRate": 100,
+    "avgReconnectsPerDevice": 0
+  },
+  "messages": {
+    "total": 3876,
+    "messagesPerSecond": 114
+  },
+  "latency": {
+    "avg": 0,
+    "min": 0,
+    "max": 3,
+    "p50": 0,
+    "p95": 1,
+    "p99": 1,
+    "count": 239
+  },
+  "errors": {
+    "total": 0,
+    "errorRate": 0
+  },
+  "sessions": {
+    "total": 10,
+    "avgDevicesPerSession": 4
+  },
+  "deviceMetrics": [
+    {
+      "deviceId": "device_1_1",
+      "sessionId": "session_1",
+      "metrics": {
+        "connectTime": 11,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537056663_tg6aats4a",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_1_2",
+      "sessionId": "session_1",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 68,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537056755_mldbd5ml1",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_1_3",
+      "sessionId": "session_1",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537056855_is2o0zpp0",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_1_4",
+      "sessionId": "session_1",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 25,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537056955_87e9m3fdj",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_2_1",
+      "sessionId": "session_2",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 72,
+        "messagesSent": 30,
+        "latencyMeasurements": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057055_k3jlnwjq4",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_2_2",
+      "sessionId": "session_2",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 71,
+        "messagesSent": 30,
+        "latencyMeasurements": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057154_otpsrvi6q",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_2_3",
+      "sessionId": "session_2",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 74,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057255_600pz8n4r",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_2_4",
+      "sessionId": "session_2",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 73,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057354_3yarb21ex",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_3_1",
+      "sessionId": "session_3",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 76,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057455_yfo7ezfvr",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_3_2",
+      "sessionId": "session_3",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 31,
+        "latencyMeasurements": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057554_jvyi0kthy",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_3_3",
+      "sessionId": "session_3",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 73,
+        "messagesSent": 27,
+        "latencyMeasurements": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057654_u0w2i4bdm",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_3_4",
+      "sessionId": "session_3",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 71,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057755_zdqgzdp96",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_4_1",
+      "sessionId": "session_4",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 74,
+        "messagesSent": 24,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057854_z5n972i5e",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_4_2",
+      "sessionId": "session_4",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 69,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537057955_9vxkbyzjc",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_4_3",
+      "sessionId": "session_4",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 71,
+        "messagesSent": 25,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058056_24eaetinq",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_4_4",
+      "sessionId": "session_4",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 64,
+        "messagesSent": 31,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058154_wq82kj1zi",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_5_1",
+      "sessionId": "session_5",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 78,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058256_bwkm72xu1",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_5_2",
+      "sessionId": "session_5",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 77,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058355_zzoueeidu",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_5_3",
+      "sessionId": "session_5",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 73,
+        "messagesSent": 32,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058454_kxffrab08",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_5_4",
+      "sessionId": "session_5",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 77,
+        "messagesSent": 27,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058556_40y5khi1t",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_6_1",
+      "sessionId": "session_6",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 69,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058655_pr4dcur9j",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_6_2",
+      "sessionId": "session_6",
+      "metrics": {
+        "connectTime": 3,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 71,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058756_o7cb9q0u0",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_6_3",
+      "sessionId": "session_6",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 69,
+        "messagesSent": 27,
+        "latencyMeasurements": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058854_htg4whjc6",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_6_4",
+      "sessionId": "session_6",
+      "metrics": {
+        "connectTime": 4,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 69,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537058956_j8j7d6wm6",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_7_1",
+      "sessionId": "session_7",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 64,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059054_k485imek7",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_7_2",
+      "sessionId": "session_7",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 22,
+        "latencyMeasurements": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059155_phs1a6hlu",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_7_3",
+      "sessionId": "session_7",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 64,
+        "messagesSent": 27,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059255_ixk8ltvrt",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_7_4",
+      "sessionId": "session_7",
+      "metrics": {
+        "connectTime": 4,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 65,
+        "messagesSent": 25,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059355_zx91xx7pr",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_8_1",
+      "sessionId": "session_8",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 75,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059455_5fmj0y4rr",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_8_2",
+      "sessionId": "session_8",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 74,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059554_msu6jfbz9",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_8_3",
+      "sessionId": "session_8",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 73,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059654_bygte12cl",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_8_4",
+      "sessionId": "session_8",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 70,
+        "messagesSent": 29,
+        "latencyMeasurements": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059754_tsqc9rcl6",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_9_1",
+      "sessionId": "session_9",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 68,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059853_2mbjscaaq",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_9_2",
+      "sessionId": "session_9",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 71,
+        "messagesSent": 24,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537059954_wp0ybpiuu",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_9_3",
+      "sessionId": "session_9",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 66,
+        "messagesSent": 28,
+        "latencyMeasurements": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060054_8tjo4bjdy",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_9_4",
+      "sessionId": "session_9",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 67,
+        "messagesSent": 26,
+        "latencyMeasurements": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060154_6h0lefy2x",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_10_1",
+      "sessionId": "session_10",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 65,
+        "messagesSent": 23,
+        "latencyMeasurements": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060254_pw6ycf24w",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_10_2",
+      "sessionId": "session_10",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 64,
+        "messagesSent": 23,
+        "latencyMeasurements": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 1,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060355_042i9ljlm",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_10_3",
+      "sessionId": "session_10",
+      "metrics": {
+        "connectTime": 2,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 56,
+        "messagesSent": 30,
+        "latencyMeasurements": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 0,
+          "min": 0,
+          "max": 1,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "count": 6
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060454_lwqwrfn9i",
+          "reconnectAttempts": 0
+        }
+      }
+    },
+    {
+      "deviceId": "device_10_4",
+      "sessionId": "session_10",
+      "metrics": {
+        "connectTime": 1,
+        "disconnectCount": 0,
+        "reconnectCount": 0,
+        "messagesReceived": 61,
+        "messagesSent": 21,
+        "latencyMeasurements": [
+          1,
+          0,
+          3,
+          1,
+          0
+        ],
+        "errors": [],
+        "latencyStats": {
+          "avg": 1,
+          "min": 0,
+          "max": 3,
+          "p50": 1,
+          "p95": 3,
+          "p99": 3,
+          "count": 5
+        },
+        "connectionStats": {
+          "isConnected": true,
+          "connectionId": "conn_1756537060554_s3tka3bbh",
+          "reconnectAttempts": 0
+        }
+      }
+    }
+  ]
+}

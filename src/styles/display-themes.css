@@ -1,0 +1,452 @@
+/**
+ * Display Themes CSS
+ * 
+ * High contrast themes optimized for different usage scenarios:
+ * - Stage visibility under bright stage lights
+ * - Low light environments for studio work
+ * - Accessibility compliance with WCAG standards
+ * - Battery saving dark modes for mobile devices
+ * - Customizable accent colors for branding
+ */
+
+/* ============================================================================
+   CSS CUSTOM PROPERTIES (CSS VARIABLES)
+   ============================================================================ */
+
+:root {
+  /* Light Theme */
+  --bpm-light-bg: #f8fafc;
+  --bpm-light-surface: #ffffff;
+  --bpm-light-primary: #1e293b;
+  --bpm-light-secondary: #64748b;
+  --bpm-light-accent: #3b82f6;
+  --bmp-light-success: #059669;
+  --bpm-light-warning: #d97706;
+  --bpm-light-error: #dc2626;
+  
+  /* Dark Theme */
+  --bpm-dark-bg: #0f172a;
+  --bpm-dark-surface: #1e293b;
+  --bpm-dark-primary: #f1f5f9;
+  --bpm-dark-secondary: #94a3b8;
+  --bpm-dark-accent: #60a5fa;
+  --bpm-dark-success: #10b981;
+  --bpm-dark-warning: #f59e0b;
+  --bpm-dark-error: #ef4444;
+  
+  /* Stage Theme - High Contrast */
+  --bpm-stage-bg: #000000;
+  --bpm-stage-surface: #111111;
+  --bpm-stage-primary: #ffffff;
+  --bpm-stage-secondary: #e5e5e5;
+  --bpm-stage-accent: #ffffff;
+  --bpm-stage-success: #22c55e;
+  --bpm-stage-warning: #ef4444;
+  --bpm-stage-error: #dc2626;
+  
+  /* Neon Theme - Cyberpunk Style */
+  --bpm-neon-bg: #000000;
+  --bpm-neon-surface: #0a0a0a;
+  --bpm-neon-primary: #00ffff;
+  --bpm-neon-secondary: #80ffff;
+  --bpm-neon-accent: #ff00ff;
+  --bpm-neon-success: #00ff00;
+  --bpm-neon-warning: #ffff00;
+  --bpm-neon-error: #ff0040;
+  
+  /* High Contrast Theme - Accessibility */
+  --bpm-contrast-bg: #000000;
+  --bpm-contrast-surface: #000000;
+  --bmp-contrast-primary: #ffffff;
+  --bpm-contrast-secondary: #ffffff;
+  --bpm-contrast-accent: #ffff00;
+  --bpm-contrast-success: #00ff00;
+  --bpm-contrast-warning: #ffff00;
+  --bpm-contrast-error: #ff0000;
+  
+  /* Animation settings */
+  --bpm-transition-fast: 150ms ease-out;
+  --bpm-transition-normal: 300ms ease-out;
+  --bpm-transition-slow: 500ms ease-out;
+  
+  /* Text shadows for visibility */
+  --bpm-text-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --bpm-text-shadow-dark: 0 2px 4px rgba(0, 0, 0, 0.6);
+  --bpm-text-shadow-stage: 0 0 10px rgba(0, 0, 0, 0.8);
+  --bpm-text-shadow-neon: 0 0 20px currentColor, 0 0 40px currentColor;
+  
+  /* Glow effects */
+  --bpm-glow-subtle: 0 0 10px rgba(var(--glow-rgb), 0.3);
+  --bpm-glow-medium: 0 0 20px rgba(var(--glow-rgb), 0.5), 0 0 40px rgba(var(--glow-rgb), 0.2);
+  --bpm-glow-intense: 0 0 30px rgba(var(--glow-rgb), 0.7), 0 0 60px rgba(var(--glow-rgb), 0.4), 0 0 90px rgba(var(--glow-rgb), 0.1);
+}
+
+/* ============================================================================
+   THEME CLASSES
+   ============================================================================ */
+
+/* Light Theme */
+.bpm-theme-light {
+  --bpm-bg: var(--bpm-light-bg);
+  --bpm-surface: var(--bpm-light-surface);
+  --bpm-primary: var(--bpm-light-primary);
+  --bpm-secondary: var(--bpm-light-secondary);
+  --bpm-accent: var(--bpm-light-accent);
+  --bpm-success: var(--bmp-light-success);
+  --bpm-warning: var(--bpm-light-warning);
+  --bpm-error: var(--bpm-light-error);
+  --bpm-text-shadow: var(--bpm-text-shadow-light);
+  --bpm-glow: none;
+  
+  background-color: var(--bpm-bg);
+  color: var(--bpm-primary);
+}
+
+/* Dark Theme */
+.bpm-theme-dark {
+  --bpm-bg: var(--bpm-dark-bg);
+  --bpm-surface: var(--bpm-dark-surface);
+  --bpm-primary: var(--bpm-dark-primary);
+  --bpm-secondary: var(--bpm-dark-secondary);
+  --bpm-accent: var(--bpm-dark-accent);
+  --bpm-success: var(--bpm-dark-success);
+  --bpm-warning: var(--bpm-dark-warning);
+  --bpm-error: var(--bpm-dark-error);
+  --bpm-text-shadow: var(--bpm-text-shadow-dark);
+  --bpm-glow: none;
+  
+  background-color: var(--bpm-bg);
+  color: var(--bpm-primary);
+}
+
+/* Stage Theme - Maximum contrast for stage lights */
+.bpm-theme-stage {
+  --bpm-bg: var(--bpm-stage-bg);
+  --bpm-surface: var(--bpm-stage-surface);
+  --bpm-primary: var(--bpm-stage-primary);
+  --bpm-secondary: var(--bpm-stage-secondary);
+  --bpm-accent: var(--bpm-stage-accent);
+  --bpm-success: var(--bpm-stage-success);
+  --bpm-warning: var(--bpm-stage-warning);
+  --bpm-error: var(--bpm-stage-error);
+  --bpm-text-shadow: var(--bpm-text-shadow-stage);
+  --bmp-glow: none;
+  
+  background-color: var(--bpm-bg);
+  color: var(--bpm-primary);
+  
+  /* Extra bold text for stage visibility */
+  font-weight: 700;
+}
+
+/* Neon Theme - Cyberpunk aesthetic with glows */
+.bpm-theme-neon {
+  --bpm-bg: var(--bpm-neon-bg);
+  --bpm-surface: var(--bpm-neon-surface);
+  --bpm-primary: var(--bpm-neon-primary);
+  --bpm-secondary: var(--bpm-neon-secondary);
+  --bpm-accent: var(--bpm-neon-accent);
+  --bpm-success: var(--bpm-neon-success);
+  --bpm-warning: var(--bpm-neon-warning);
+  --bpm-error: var(--bpm-neon-error);
+  --bpm-text-shadow: var(--bpm-text-shadow-neon);
+  --glow-rgb: 0, 255, 255;
+  --bpm-glow: var(--bpm-glow-medium);
+  
+  background-color: var(--bpm-bg);
+  color: var(--bpm-primary);
+  
+  /* Neon glow effects */
+  text-shadow: var(--bpm-text-shadow);
+  box-shadow: var(--bpm-glow);
+}
+
+/* High Contrast Theme - Accessibility focused */
+.bpm-theme-contrast {
+  --bpm-bg: var(--bpm-contrast-bg);
+  --bpm-surface: var(--bpm-contrast-surface);
+  --bpm-primary: var(--bpm-contrast-primary);
+  --bpm-secondary: var(--bpm-contrast-secondary);
+  --bpm-accent: var(--bpm-contrast-accent);
+  --bpm-success: var(--bpm-contrast-success);
+  --bpm-warning: var(--bpm-contrast-warning);
+  --bpm-error: var(--bpm-contrast-error);
+  --bpm-text-shadow: none;
+  --bpm-glow: none;
+  
+  background-color: var(--bmp-bg);
+  color: var(--bpm-primary);
+  
+  /* Ensure maximum contrast ratios */
+  font-weight: 700;
+}
+
+/* ============================================================================
+   COMPONENT-SPECIFIC STYLES
+   ============================================================================ */
+
+/* BPM Display Text */
+.bpm-display-primary {
+  color: var(--bpm-primary);
+  text-shadow: var(--bpm-text-shadow);
+  transition: all var(--bpm-transition-normal);
+}
+
+.bpm-display-secondary {
+  color: var(--bpm-secondary);
+  text-shadow: var(--bpm-text-shadow);
+  transition: all var(--bpm-transition-normal);
+}
+
+/* Status-specific colors */
+.bpm-status-success {
+  color: var(--bpm-success);
+  text-shadow: var(--bpm-text-shadow);
+}
+
+.bpm-status-warning {
+  color: var(--bpm-warning);
+  text-shadow: var(--bpm-text-shadow);
+}
+
+.bpm-status-error {
+  color: var(--bpm-error);
+  text-shadow: var(--bpm-text-shadow);
+}
+
+.bpm-status-info {
+  color: var(--bpm-accent);
+  text-shadow: var(--bmp-text-shadow);
+}
+
+/* Surface elements (cards, panels) */
+.bpm-surface {
+  background-color: var(--bpm-surface);
+  color: var(--bpm-primary);
+  border: 1px solid rgba(var(--bpm-accent-rgb), 0.2);
+  transition: all var(--bpm-transition-normal);
+}
+
+.bpm-surface:hover {
+  border-color: rgba(var(--bpm-accent-rgb), 0.4);
+  box-shadow: var(--bpm-glow);
+}
+
+/* Interactive elements */
+.bpm-interactive {
+  background-color: var(--bpm-surface);
+  color: var(--bpm-primary);
+  border: 2px solid transparent;
+  transition: all var(--bpm-transition-fast);
+  cursor: pointer;
+}
+
+.bpm-interactive:hover {
+  background-color: var(--bpm-accent);
+  color: var(--bpm-bg);
+  border-color: var(--bpm-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--bpm-glow);
+}
+
+.bpm-interactive:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.bpm-interactive:focus {
+  outline: 2px solid var(--bpm-accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   SPECIAL EFFECTS
+   ============================================================================ */
+
+/* Pulse animation for stable readings */
+.bpm-stable-pulse {
+  animation: bpmStablePulse 2s ease-in-out infinite;
+}
+
+@keyframes bpmStablePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+}
+
+/* Neon glow animation */
+.bpm-neon-glow {
+  animation: bpmNeonGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes bmpNeonGlow {
+  from {
+    text-shadow: 
+      0 0 5px currentColor,
+      0 0 10px currentColor,
+      0 0 15px currentColor;
+  }
+  to {
+    text-shadow: 
+      0 0 10px currentColor,
+      0 0 20px currentColor,
+      0 0 30px currentColor,
+      0 0 40px currentColor;
+  }
+}
+
+/* Breathing animation for detecting state */
+.bmp-detecting-breathe {
+  animation: bpmDetectingBreathe 1.5s ease-in-out infinite;
+}
+
+@keyframes bpmDetectingBreathe {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Trend indicators */
+.bpm-trend-up {
+  color: var(--bpm-success);
+  animation: bpmTrendUp 0.5s ease-out;
+}
+
+.bpm-trend-down {
+  color: var(--bpm-warning);
+  animation: bmpTrendDown 0.5s ease-out;
+}
+
+.bpm-trend-stable {
+  color: var(--bpm-accent);
+}
+
+@keyframes bpmTrendUp {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bpmTrendDown {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .bpm-display-primary {
+    /* Ensure text remains readable on small screens */
+    text-shadow: var(--bpm-text-shadow-dark);
+  }
+  
+  /* Increase touch targets */
+  .bpm-interactive {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Reduce glow effects on mobile to save battery */
+  .bpm-theme-neon .bpm-display-primary {
+    text-shadow: 0 0 10px currentColor;
+  }
+}
+
+/* Large screens - enhance effects */
+@media (min-width: 1200px) {
+  .bpm-theme-neon .bpm-display-primary {
+    text-shadow: var(--bpm-text-shadow-neon);
+    filter: drop-shadow(0 0 20px currentColor);
+  }
+  
+  .bpm-stable-pulse {
+    animation-duration: 3s;
+  }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .bpm-display-primary,
+  .bpm-display-secondary {
+    /* Sharper text rendering on high DPI screens */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY FEATURES
+   ============================================================================ */
+
+/* Reduced motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  .bpm-stable-pulse,
+  .bpm-neon-glow,
+  .bpm-detecting-breathe,
+  .bpm-trend-up,
+  .bpm-trend-down {
+    animation: none;
+  }
+  
+  .bpm-interactive {
+    transition: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .bpm-display-primary,
+  .bmp-display-secondary {
+    font-weight: 700;
+    text-shadow: none;
+  }
+  
+  .bpm-surface {
+    border-width: 2px;
+  }
+}
+
+/* Focus indicators for keyboard navigation */
+.bpm-focusable:focus {
+  outline: 3px solid var(--bpm-accent);
+  outline-offset: 2px;
+}
+
+.bpm-focusable:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Screen reader only content */
+.bpm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

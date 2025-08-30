@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Audio Latency Testing - Mobile Browser Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .device-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .device-info h3 {
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            background: white;
+            color: #1e3c72;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status.success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .status.warning {
+            background: rgba(255, 165, 0, 0.2);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+        }
+        
+        .test-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-card h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .metric {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .metric-value.good {
+            color: #4ade80;
+        }
+        
+        .metric-value.warning {
+            color: #fbbf24;
+        }
+        
+        .metric-value.poor {
+            color: #f87171;
+        }
+        
+        .visualizer {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .waveform {
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .latency-meter {
+            width: 100%;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .latency-bar {
+            height: 100%;
+            border-radius: 20px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .test-log {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .test-log h3 {
+            margin-bottom: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        
+        .log-entry.info {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .log-entry.success {
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .log-entry.warning {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        
+        .log-entry.error {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .comparison {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+        }
+        
+        .latency-target {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .latency-target h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .test-results {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Audio Latency Testing - Mobile Browser Validation</h1>
+        
+        <div class="device-info" id="deviceInfo">
+            <h3>Device & Browser Information</h3>
+            <div id="deviceDetails">Detecting...</div>
+        </div>
+        
+        <div class="controls">
+            <button id="startTestBtn" onclick="startLatencyTest()">Start Full Test</button>
+            <button id="audioWorkletBtn" onclick="testAudioWorklet()" disabled>Test AudioWorklet</button>
+            <button id="scriptProcessorBtn" onclick="testScriptProcessor()" disabled>Test ScriptProcessor</button>
+            <button id="roundTripBtn" onclick="testRoundTrip()" disabled>Round-trip Test</button>
+            <button id="exportBtn" onclick="exportResults()" disabled>Export Results</button>
+        </div>
+        
+        <div class="status" id="status">
+            Click "Start Full Test" to begin comprehensive latency measurement
+        </div>
+        
+        <div class="test-results">
+            <div class="result-card">
+                <h3>AudioWorklet Performance</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">Available</div>
+                        <div class="metric-value" id="workletAvailable">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Latency (ms)</div>
+                        <div class="metric-value" id="workletLatency">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Processing (ms)</div>
+                        <div class="metric-value" id="workletProcessing">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Buffer Size</div>
+                        <div class="metric-value" id="workletBuffer">--</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h3>ScriptProcessor Performance</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">Latency (ms)</div>
+                        <div class="metric-value" id="scriptLatency">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Processing (ms)</div>
+                        <div class="metric-value" id="scriptProcessing">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Buffer Size</div>
+                        <div class="metric-value" id="scriptBuffer">--</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Stability</div>
+                        <div class="metric-value" id="scriptStability">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visualizer">
+            <h3>Real-time Latency Visualization</h3>
+            <canvas class="waveform" id="waveform"></canvas>
+            <div class="latency-meter">
+                <div class="latency-bar" id="latencyBar">0ms</div>
+            </div>
+        </div>
+        
+        <div class="comparison">
+            <h3>Platform Comparison Results</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>AudioWorklet</th>
+                        <th>ScriptProcessor</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="comparisonTableBody">
+                    <tr>
+                        <td>Total Latency</td>
+                        <td id="workletTotalLatency">--</td>
+                        <td id="scriptTotalLatency">--</td>
+                        <td>&lt;50ms</td>
+                        <td id="latencyStatus">--</td>
+                    </tr>
+                    <tr>
+                        <td>Processing Overhead</td>
+                        <td id="workletOverhead">--</td>
+                        <td id="scriptOverhead">--</td>
+                        <td>&lt;10ms</td>
+                        <td id="processingStatus">--</td>
+                    </tr>
+                    <tr>
+                        <td>Buffer Underruns</td>
+                        <td id="workletUnderruns">--</td>
+                        <td id="scriptUnderruns">--</td>
+                        <td>&lt;1%</td>
+                        <td id="underrunStatus">--</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="latency-target">
+                <h4>Latency Target Assessment</h4>
+                <div id="targetAssessment">Run tests to evaluate if &lt;50ms target is achievable</div>
+            </div>
+        </div>
+        
+        <div class="test-log">
+            <h3>Test Execution Log</h3>
+            <div id="testLog"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global test state
+        let audioContext = null;
+        let mediaStream = null;
+        let currentTest = null;
+        let testResults = {};
+        let isTestRunning = false;
+        
+        // Test configuration
+        const TEST_CONFIG = {
+            sampleRate: 48000,
+            testDuration: 10000, // 10 seconds per test
+            measurementCount: 100, // Number of latency measurements
+            bufferSizes: [128, 256, 512, 1024, 2048],
+            targetLatency: 50, // Target latency in ms
+            maxProcessingTime: 10 // Max processing time in ms
+        };
+        
+        // Device detection
+        function detectDevice() {
+            const ua = navigator.userAgent;
+            let device = 'Unknown';
+            let browser = 'Unknown';
+            let version = 'Unknown';
+            
+            // Detect device
+            if (/iPhone/.test(ua)) device = 'iPhone';
+            else if (/iPad/.test(ua)) device = 'iPad';
+            else if (/iPod/.test(ua)) device = 'iPod';
+            else if (/Android/.test(ua)) device = 'Android';
+            else if (/Mac/.test(ua)) device = 'macOS';
+            else if (/Windows/.test(ua)) device = 'Windows';
+            else if (/Linux/.test(ua)) device = 'Linux';
+            
+            // Detect browser
+            if (/Chrome/.test(ua) && !/Edg/.test(ua)) {
+                browser = 'Chrome';
+                const match = ua.match(/Chrome\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            } else if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
+                browser = 'Safari';
+                const match = ua.match(/Version\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            } else if (/Firefox/.test(ua)) {
+                browser = 'Firefox';
+                const match = ua.match(/Firefox\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            } else if (/Edg/.test(ua)) {
+                browser = 'Edge';
+                const match = ua.match(/Edg\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            }
+            
+            return { device, browser, version };
+        }
+        
+        // Initialize device info
+        function initializeDeviceInfo() {
+            const deviceInfo = detectDevice();
+            const audioContextSupport = typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined';
+            const audioWorkletSupport = audioContextSupport && 'audioWorklet' in AudioContext.prototype;
+            const getUserMediaSupport = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+            
+            const detailsHTML = `
+                <strong>Device:</strong> ${deviceInfo.device}<br>
+                <strong>Browser:</strong> ${deviceInfo.browser} ${deviceInfo.version}<br>
+                <strong>User Agent:</strong> ${navigator.userAgent}<br>
+                <strong>AudioContext:</strong> ${audioContextSupport ? '✅ Supported' : '❌ Not Supported'}<br>
+                <strong>AudioWorklet:</strong> ${audioWorkletSupport ? '✅ Supported' : '❌ Not Supported'}<br>
+                <strong>getUserMedia:</strong> ${getUserMediaSupport ? '✅ Supported' : '❌ Not Supported'}<br>
+                <strong>Screen:</strong> ${screen.width}x${screen.height} (${window.devicePixelRatio}x DPR)
+            `;
+            
+            document.getElementById('deviceDetails').innerHTML = detailsHTML;
+            document.getElementById('workletAvailable').textContent = audioWorkletSupport ? 'Yes' : 'No';
+            document.getElementById('workletAvailable').className = `metric-value ${audioWorkletSupport ? 'good' : 'poor'}`;
+        }
+        
+        // Logging system
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            const logContainer = document.getElementById('testLog');
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        // Update status
+        function updateStatus(message, type = '') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+        
+        // Update metric display
+        function updateMetric(id, value, unit = '', threshold = null) {
+            const element = document.getElementById(id);
+            if (!element) return;
+            
+            element.textContent = value !== null && value !== undefined ? `${value}${unit}` : '--';
+            
+            if (threshold && typeof value === 'number') {
+                let className = 'metric-value';
+                if (value <= threshold.good) className += ' good';
+                else if (value <= threshold.warning) className += ' warning';
+                else className += ' poor';
+                element.className = className;
+            }
+        }
+        
+        // Start comprehensive latency test
+        async function startLatencyTest() {
+            if (isTestRunning) return;
+            
+            try {
+                isTestRunning = true;
+                document.getElementById('startTestBtn').disabled = true;
+                updateStatus('Initializing comprehensive latency test...', 'warning');
+                log('Starting comprehensive latency test suite', 'info');
+                
+                // Reset results
+                testResults = {};
+                
+                // Initialize audio system
+                await initializeAudio();
+                
+                // Enable individual test buttons
+                document.getElementById('audioWorkletBtn').disabled = false;
+                document.getElementById('scriptProcessorBtn').disabled = false;
+                document.getElementById('roundTripBtn').disabled = false;
+                
+                // Run all tests sequentially
+                log('Running AudioWorklet test...', 'info');
+                await testAudioWorklet();
+                
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Brief pause
+                
+                log('Running ScriptProcessor test...', 'info');
+                await testScriptProcessor();
+                
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Brief pause
+                
+                log('Running round-trip latency test...', 'info');
+                await testRoundTrip();
+                
+                // Generate final assessment
+                generateFinalAssessment();
+                
+                document.getElementById('exportBtn').disabled = false;
+                updateStatus('All tests completed! Check results below.', 'success');
+                log('Comprehensive test suite completed successfully', 'success');
+                
+            } catch (error) {
+                log(`Test failed: ${error.message}`, 'error');
+                updateStatus(`Test failed: ${error.message}`, 'error');
+            } finally {
+                isTestRunning = false;
+                document.getElementById('startTestBtn').disabled = false;
+            }
+        }
+        
+        // Initialize audio system
+        async function initializeAudio() {
+            try {
+                // Create AudioContext with optimal settings
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass({
+                    latencyHint: 'interactive',
+                    sampleRate: TEST_CONFIG.sampleRate
+                });
+                
+                // Get user media
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        latency: 0,
+                        channelCount: 1,
+                        sampleRate: TEST_CONFIG.sampleRate
+                    }
+                });
+                
+                log(`Audio initialized: Sample Rate=${audioContext.sampleRate}, Base Latency=${(audioContext.baseLatency * 1000).toFixed(2)}ms`, 'success');
+                
+            } catch (error) {
+                throw new Error(`Failed to initialize audio: ${error.message}`);
+            }
+        }
+        
+        // Test AudioWorklet performance
+        async function testAudioWorklet() {
+            if (!audioContext.audioWorklet) {
+                log('AudioWorklet not supported on this platform', 'warning');
+                updateMetric('workletLatency', 'N/A');
+                testResults.audioWorklet = { supported: false };
+                return;
+            }
+            
+            try {
+                updateStatus('Testing AudioWorklet performance...', 'warning');
+                
+                // Load the AudioWorklet processor from separate file
+                await audioContext.audioWorklet.addModule('./audio-worklet-test.js');
+                
+                const workletNode = new AudioWorkletNode(audioContext, 'latency-test-processor');
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                const analyser = audioContext.createAnalyser();
+                
+                source.connect(workletNode);
+                workletNode.connect(analyser);
+                workletNode.connect(audioContext.destination);
+                
+                // Handle messages from the processor
+                let finalResults = null;
+                const startTime = performance.now();
+                
+                return new Promise((resolve) => {
+                    workletNode.port.onmessage = (event) => {
+                        const { type, data, message } = event.data;
+                        
+                        switch (type) {
+                            case 'update':
+                                // Update real-time metrics
+                                updateMetric('workletLatency', data.latency.toFixed(2), 'ms', {good: 20, warning: 50});
+                                updateMetric('workletProcessing', data.processingTime.toFixed(2), 'ms', {good: 5, warning: 10});
+                                updateMetric('workletBuffer', Math.round(data.bufferSize));
+                                
+                                // Update latency bar visualization
+                                updateLatencyBar(data.latency);
+                                break;
+                                
+                            case 'final':
+                                finalResults = data;
+                                break;
+                                
+                            case 'status':
+                                log(`AudioWorklet: ${message}`, 'info');
+                                break;
+                                
+                            case 'error':
+                                log(`AudioWorklet Error: ${message}`, 'error');
+                                break;
+                        }
+                        
+                        // Check if test is complete
+                        if (finalResults || performance.now() - startTime > TEST_CONFIG.testDuration) {
+                            if (finalResults) {
+                                testResults.audioWorklet = {
+                                    supported: true,
+                                    latency: finalResults.avgLatency,
+                                    processing: finalResults.avgProcessingTime,
+                                    bufferSize: Math.round(finalResults.avgBufferSize),
+                                    stability: finalResults.processingStability,
+                                    underruns: finalResults.bufferUnderruns,
+                                    measurements: finalResults.measurementCount,
+                                    cpuUsage: finalResults.cpuUsageEstimate,
+                                    detailed: finalResults
+                                };
+                                
+                                log(`AudioWorklet Complete: Latency=${finalResults.avgLatency.toFixed(2)}ms, Processing=${finalResults.avgProcessingTime.toFixed(2)}ms, Stability=${finalResults.processingStability.toFixed(1)}%`, 'success');
+                            }
+                            
+                            // Cleanup
+                            workletNode.disconnect();
+                            source.disconnect();
+                            resolve();
+                        }
+                    };
+                    
+                    // Set timeout as fallback
+                    setTimeout(() => {
+                        if (!finalResults) {
+                            log('AudioWorklet test timeout', 'warning');
+                            workletNode.disconnect();
+                            source.disconnect();
+                            resolve();
+                        }
+                    }, TEST_CONFIG.testDuration + 1000);
+                });
+                
+            } catch (error) {
+                log(`AudioWorklet test failed: ${error.message}`, 'error');
+                testResults.audioWorklet = { supported: false, error: error.message };
+                updateMetric('workletLatency', 'Error');
+            }
+        }
+        
+        // Update latency bar visualization
+        function updateLatencyBar(latency) {
+            const latencyBar = document.getElementById('latencyBar');
+            if (!latencyBar) return;
+            
+            const percentage = Math.min(100, (latency / 100) * 100);
+            latencyBar.style.width = `${percentage}%`;
+            latencyBar.textContent = `${latency.toFixed(1)}ms`;
+            
+            // Color coding
+            if (latency <= 20) {
+                latencyBar.style.backgroundColor = '#4ade80';
+            } else if (latency <= 50) {
+                latencyBar.style.backgroundColor = '#fbbf24';
+            } else {
+                latencyBar.style.backgroundColor = '#f87171';
+            }
+        }
+        
+        // Test ScriptProcessor performance
+        async function testScriptProcessor() {
+            try {
+                updateStatus('Testing ScriptProcessor performance...', 'warning');
+                
+                const bufferSize = 2048; // Typical for ScriptProcessor
+                const processor = audioContext.createScriptProcessor(bufferSize, 1, 1);
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                
+                const measurements = [];
+                const startTime = performance.now();
+                let lastProcessTime = 0;
+                
+                processor.onaudioprocess = (event) => {
+                    const processingStart = performance.now();
+                    
+                    // Simple processing to measure overhead
+                    const inputBuffer = event.inputBuffer.getChannelData(0);
+                    const outputBuffer = event.outputBuffer.getChannelData(0);
+                    
+                    for (let i = 0; i < bufferSize; i++) {
+                        outputBuffer[i] = inputBuffer[i] * 0.5; // Simple gain
+                    }
+                    
+                    const processingTime = performance.now() - processingStart;
+                    const latency = (bufferSize / audioContext.sampleRate) * 1000;
+                    
+                    measurements.push({ latency, processingTime });
+                    lastProcessTime = processingTime;
+                };
+                
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+                
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        if (measurements.length > 0) {
+                            const avgLatency = measurements.reduce((sum, m) => sum + m.latency, 0) / measurements.length;
+                            const avgProcessing = measurements.reduce((sum, m) => sum + m.processingTime, 0) / measurements.length;
+                            const stability = calculateStability(measurements.map(m => m.processingTime));
+                            
+                            testResults.scriptProcessor = {
+                                latency: avgLatency,
+                                processing: avgProcessing,
+                                bufferSize: bufferSize,
+                                stability: stability,
+                                measurements: measurements.length
+                            };
+                            
+                            updateMetric('scriptLatency', avgLatency.toFixed(2), 'ms', {good: 20, warning: 50});
+                            updateMetric('scriptProcessing', avgProcessing.toFixed(2), 'ms', {good: 5, warning: 10});
+                            updateMetric('scriptBuffer', bufferSize);
+                            updateMetric('scriptStability', `${stability.toFixed(1)}%`);
+                            
+                            log(`ScriptProcessor: Avg Latency=${avgLatency.toFixed(2)}ms, Processing=${avgProcessing.toFixed(2)}ms, Stability=${stability.toFixed(1)}%`, 'success');
+                        }
+                        
+                        // Cleanup
+                        processor.disconnect();
+                        source.disconnect();
+                        resolve();
+                    }, TEST_CONFIG.testDuration);
+                });
+                
+            } catch (error) {
+                log(`ScriptProcessor test failed: ${error.message}`, 'error');
+                testResults.scriptProcessor = { error: error.message };
+                updateMetric('scriptLatency', 'Error');
+            }
+        }
+        
+        // Test round-trip latency
+        async function testRoundTrip() {
+            try {
+                updateStatus('Testing round-trip latency...', 'warning');
+                
+                // This test measures from input -> processing -> display update
+                const testElement = document.getElementById('latencyBar');
+                const measurements = [];
+                let testCount = 0;
+                const maxTests = 50;
+                
+                const measureRoundTrip = () => {
+                    const startTime = performance.now();
+                    
+                    // Simulate audio processing and UI update
+                    requestAnimationFrame(() => {
+                        const endTime = performance.now();
+                        const roundTripTime = endTime - startTime;
+                        measurements.push(roundTripTime);
+                        
+                        // Update visual feedback
+                        const percentage = Math.min(100, (roundTripTime / 100) * 100);
+                        testElement.style.width = `${percentage}%`;
+                        testElement.textContent = `${roundTripTime.toFixed(1)}ms`;
+                        
+                        // Color coding for latency bar
+                        if (roundTripTime <= 20) testElement.style.backgroundColor = '#4ade80';
+                        else if (roundTripTime <= 50) testElement.style.backgroundColor = '#fbbf24';
+                        else testElement.style.backgroundColor = '#f87171';
+                        
+                        testCount++;
+                        if (testCount < maxTests) {
+                            setTimeout(measureRoundTrip, 100);
+                        } else {
+                            const avgRoundTrip = measurements.reduce((sum, m) => sum + m, 0) / measurements.length;
+                            
+                            testResults.roundTrip = {
+                                latency: avgRoundTrip,
+                                measurements: measurements.length
+                            };
+                            
+                            log(`Round-trip: Avg=${avgRoundTrip.toFixed(2)}ms`, 'success');
+                        }
+                    });
+                };
+                
+                measureRoundTrip();
+                
+                return new Promise(resolve => {
+                    setTimeout(resolve, (maxTests * 100) + 1000);
+                });
+                
+            } catch (error) {
+                log(`Round-trip test failed: ${error.message}`, 'error');
+                testResults.roundTrip = { error: error.message };
+            }
+        }
+        
+        // Calculate processing stability
+        function calculateStability(processingTimes) {
+            if (processingTimes.length < 2) return 0;
+            
+            const mean = processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length;
+            const variance = processingTimes.reduce((sum, time) => sum + Math.pow(time - mean, 2), 0) / processingTimes.length;
+            const stdDev = Math.sqrt(variance);
+            
+            // Calculate coefficient of variation (lower = more stable)
+            const coefficientOfVariation = stdDev / mean;
+            
+            // Convert to stability percentage (100% = perfectly stable)
+            return Math.max(0, 100 - (coefficientOfVariation * 100));
+        }
+        
+        // Generate final assessment
+        function generateFinalAssessment() {
+            const workletResult = testResults.audioWorklet;
+            const scriptResult = testResults.scriptProcessor;
+            const roundTripResult = testResults.roundTrip;
+            
+            // Update comparison table
+            if (workletResult?.supported) {
+                document.getElementById('workletTotalLatency').textContent = `${workletResult.latency.toFixed(2)}ms`;
+                document.getElementById('workletOverhead').textContent = `${workletResult.processing.toFixed(2)}ms`;
+                document.getElementById('workletUnderruns').textContent = 'N/A';
+            }
+            
+            if (scriptResult?.latency) {
+                document.getElementById('scriptTotalLatency').textContent = `${scriptResult.latency.toFixed(2)}ms`;
+                document.getElementById('scriptOverhead').textContent = `${scriptResult.processing.toFixed(2)}ms`;
+                document.getElementById('scriptUnderruns').textContent = 'N/A';
+            }
+            
+            // Determine if target is achievable
+            const bestLatency = Math.min(
+                workletResult?.supported ? workletResult.latency : Infinity,
+                scriptResult?.latency || Infinity
+            );
+            
+            const targetAchievable = bestLatency <= TEST_CONFIG.targetLatency;
+            
+            let assessment = '';
+            let recommendedTarget = TEST_CONFIG.targetLatency;
+            
+            if (targetAchievable) {
+                assessment = `✅ <50ms target is ACHIEVABLE! Best measured latency: ${bestLatency.toFixed(2)}ms`;
+                document.getElementById('latencyStatus').textContent = '✅ Pass';
+                document.getElementById('latencyStatus').style.color = '#4ade80';
+            } else {
+                recommendedTarget = Math.ceil(bestLatency / 10) * 10; // Round up to nearest 10ms
+                assessment = `❌ <50ms target is NOT achievable. Recommend adjusting to <${recommendedTarget}ms. Best measured: ${bestLatency.toFixed(2)}ms`;
+                document.getElementById('latencyStatus').textContent = '❌ Fail';
+                document.getElementById('latencyStatus').style.color = '#f87171';
+            }
+            
+            // Processing overhead assessment
+            const bestProcessing = Math.min(
+                workletResult?.supported ? workletResult.processing : Infinity,
+                scriptResult?.processing || Infinity
+            );
+            
+            if (bestProcessing <= TEST_CONFIG.maxProcessingTime) {
+                document.getElementById('processingStatus').textContent = '✅ Pass';
+                document.getElementById('processingStatus').style.color = '#4ade80';
+            } else {
+                document.getElementById('processingStatus').textContent = '⚠️ Warning';
+                document.getElementById('processingStatus').style.color = '#fbbf24';
+            }
+            
+            document.getElementById('targetAssessment').innerHTML = assessment;
+            
+            // Log final results
+            log('=== FINAL ASSESSMENT ===', 'info');
+            log(assessment, targetAchievable ? 'success' : 'warning');
+            
+            if (workletResult?.supported) {
+                log(`AudioWorklet: Latency=${workletResult.latency.toFixed(2)}ms, Processing=${workletResult.processing.toFixed(2)}ms`, 'info');
+            }
+            if (scriptResult?.latency) {
+                log(`ScriptProcessor: Latency=${scriptResult.latency.toFixed(2)}ms, Processing=${scriptResult.processing.toFixed(2)}ms`, 'info');
+            }
+        }
+        
+        // Export test results
+        function exportResults() {
+            const deviceInfo = detectDevice();
+            const timestamp = new Date().toISOString();
+            
+            const exportData = {
+                timestamp,
+                device: deviceInfo,
+                testResults,
+                userAgent: navigator.userAgent,
+                audioContext: {
+                    sampleRate: audioContext?.sampleRate,
+                    baseLatency: audioContext?.baseLatency * 1000,
+                    outputLatency: audioContext?.outputLatency * 1000
+                }
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `latency-test-results-${deviceInfo.device}-${deviceInfo.browser}-${timestamp.split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            log(`Results exported: ${exportFileDefaultName}`, 'success');
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initializeDeviceInfo();
+            log('Latency testing system initialized', 'info');
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (audioContext) {
+                audioContext.close();
+            }
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

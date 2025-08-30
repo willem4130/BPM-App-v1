@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempo Worklet Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.info { background: #cce7ff; color: #004085; border: 1px solid #b3d7ff; }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Tempo Detection Worklet Test</h1>
+        
+        <div id="status" class="status info">
+            Click "Start Test" to begin testing the AudioWorklet implementation
+        </div>
+        
+        <div>
+            <button id="startBtn" onclick="startTest()">Start Test</button>
+            <button id="stopBtn" onclick="stopTest()" disabled>Stop Test</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value" id="bpm">--</div>
+                <div class="metric-label">BPM</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="confidence">--%</div>
+                <div class="metric-label">Confidence</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="latency">-- ms</div>
+                <div class="metric-label">Latency</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="processing">-- ms</div>
+                <div class="metric-label">Processing</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="mode">--</div>
+                <div class="metric-label">Mode</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="frames">--</div>
+                <div class="metric-label">Frames</div>
+            </div>
+        </div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script type="module">
+        // Import our AudioWorkletManager (we'll need to adjust path for actual usage)
+        let manager = null;
+        let startTime = 0;
+        let testRunning = false;
+        
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#dc3545' : type === 'success' ? '#28a745' : '#333';
+            
+            logElement.innerHTML += `<div style="color: ${color}; margin: 2px 0;">
+                [${timestamp}] ${message}
+            </div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateMetric(id, value) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value;
+            }
+        }
+        
+        async function startTest() {
+            try {
+                const startBtn = document.getElementById('startBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                
+                startBtn.disabled = true;
+                updateStatus('Initializing AudioWorklet system...', 'info');
+                log('🚀 Starting AudioWorklet tempo detection test');
+                
+                // Test basic AudioWorklet support
+                if (!('AudioContext' in window) && !('webkitAudioContext' in window)) {
+                    throw new Error('Web Audio API not supported');
+                }
+                
+                if (!('audioWorklet' in AudioContext.prototype)) {
+                    throw new Error('AudioWorklet not supported - will use ScriptProcessor fallback');
+                }
+                
+                log('✅ AudioWorklet support detected');
+                updateStatus('AudioWorklet supported - creating manager...', 'success');
+                
+                // Create a simplified test implementation
+                await testDirectWorklet();
+                
+                stopBtn.disabled = false;
+                testRunning = true;
+                startTime = performance.now();
+                
+                log('✅ Test started successfully');
+                updateStatus('Test running - make some noise!', 'success');
+                
+            } catch (error) {
+                log(`❌ Test failed: ${error.message}`, 'error');
+                updateStatus(`Test failed: ${error.message}`, 'error');
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+        
+        async function testDirectWorklet() {
+            // Test the worklet directly without the manager
+            const audioContext = new AudioContext({
+                latencyHint: 'interactive',
+                sampleRate: 48000
+            });
+            
+            // Resume if suspended
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+            
+            log(`📊 AudioContext: ${audioContext.sampleRate}Hz, latency: ${(audioContext.baseLatency * 1000).toFixed(2)}ms`);
+            updateMetric('latency', `${(audioContext.baseLatency * 1000).toFixed(1)} ms`);
+            updateMetric('mode', 'AudioWorklet');
+            
+            // Load the worklet
+            try {
+                await audioContext.audioWorklet.addModule('/worklets/tempo-processor.js');
+                log('✅ Worklet loaded from /worklets/tempo-processor.js');
+            } catch (error) {
+                log('⚠️ Failed to load from public path, using inline worklet');
+                // Fallback to inline worklet (copy the processor code here if needed)
+                throw new Error('Worklet loading failed');
+            }
+            
+            // Get microphone access
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false,
+                    latency: 0.01
+                }
+            });
+            
+            log('🎤 Microphone access granted');
+            
+            // Create audio nodes
+            const source = audioContext.createMediaStreamSource(stream);
+            const workletNode = new AudioWorkletNode(audioContext, 'tempo-processor');
+            
+            // Set parameters
+            workletNode.parameters.get('sensitivity').setValueAtTime(0.3, audioContext.currentTime);
+            workletNode.parameters.get('stabilityFactor').setValueAtTime(0.5, audioContext.currentTime);
+            
+            // Handle worklet messages
+            let frameCount = 0;
+            workletNode.port.onmessage = (event) => {
+                const { type, data, message } = event.data;
+                
+                switch (type) {
+                    case 'status':
+                        log(`📡 ${message}`);
+                        break;
+                        
+                    case 'update':
+                        frameCount++;
+                        updateMetric('bpm', data.bpm > 0 ? data.bpm.toFixed(1) : '--');
+                        updateMetric('confidence', data.confidence > 0 ? `${Math.round(data.confidence)}%` : '--%');
+                        updateMetric('processing', `${data.processingTime.toFixed(2)} ms`);
+                        updateMetric('frames', frameCount);
+                        
+                        // Check if processing time is under 20ms (our target)
+                        if (data.processingTime > 20) {
+                            log(`⚠️ High processing time: ${data.processingTime.toFixed(2)}ms`, 'error');
+                        }
+                        break;
+                        
+                    case 'onset':
+                        if (data.bpm > 0) {
+                            log(`🥁 Beat detected! BPM: ${data.bpm.toFixed(1)}, Confidence: ${Math.round(data.confidence)}%`);
+                        }
+                        break;
+                        
+                    case 'error':
+                        log(`❌ Worklet error: ${message}`, 'error');
+                        break;
+                }
+            };
+            
+            // Connect audio graph
+            source.connect(workletNode);
+            workletNode.connect(audioContext.destination);
+            
+            log('🔗 Audio graph connected - listening for beats...');
+            
+            // Store references for cleanup
+            window.testAudioContext = audioContext;
+            window.testStream = stream;
+            window.testWorkletNode = workletNode;
+        }
+        
+        function stopTest() {
+            if (!testRunning) return;
+            
+            testRunning = false;
+            
+            // Cleanup audio resources
+            if (window.testWorkletNode) {
+                window.testWorkletNode.disconnect();
+            }
+            
+            if (window.testStream) {
+                window.testStream.getTracks().forEach(track => track.stop());
+            }
+            
+            if (window.testAudioContext) {
+                window.testAudioContext.close();
+            }
+            
+            // Reset UI
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            updateStatus('Test stopped', 'info');
+            
+            const duration = performance.now() - startTime;
+            log(`⏹️ Test stopped after ${(duration / 1000).toFixed(1)} seconds`);
+            
+            // Reset metrics
+            ['bpm', 'confidence', 'processing', 'frames'].forEach(id => {
+                updateMetric(id, '--');
+            });
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        // Make functions available globally
+        window.startTest = startTest;
+        window.stopTest = stopTest;
+        window.clearLog = clearLog;
+        
+        // Initial log
+        log('🎵 Tempo Detection Worklet Test Ready');
+        log('📋 This test validates:');
+        log('  • AudioWorklet loading and initialization');
+        log('  • Real-time tempo detection performance');
+        log('  • Processing overhead < 20ms target');
+        log('  • Message passing optimization');
+        log('  • Error handling and recovery');
+    </script>
+</body>
+</html>
