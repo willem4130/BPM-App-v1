@@ -66,10 +66,10 @@ export default function PrecisionBPMDisplay({
         const isInRange = Math.abs(deviation) <= tolerance;
         
         return {
-          primary: bpm.toFixed(2),
+          primary: bpm > 0 ? bpm.toFixed(2) : '--',
           secondary: `Target: ${target}`,
-          status: isInRange ? 'success' : 'warning',
-          deviation: deviation > 0 ? `+${deviation.toFixed(2)}` : deviation.toFixed(2),
+          status: bpm === 0 ? 'info' : isInRange ? 'success' : 'warning',
+          deviation: bpm > 0 ? (deviation > 0 ? `+${deviation.toFixed(2)}` : deviation.toFixed(2)) : null,
           label: 'BPM'
         };
       }
@@ -80,9 +80,9 @@ export default function PrecisionBPMDisplay({
         const isInRange = bpm >= min && bpm <= max;
         
         return {
-          primary: bpm.toFixed(2),
+          primary: bpm > 0 ? bpm.toFixed(2) : '--',
           secondary: `Range: ${min}-${max}`,
-          status: isInRange ? 'success' : 'warning',
+          status: bpm === 0 ? 'info' : isInRange ? 'success' : 'warning',
           deviation: null,
           label: 'BPM'
         };
@@ -90,8 +90,8 @@ export default function PrecisionBPMDisplay({
       
       default: // live mode
         return {
-          primary: bpm.toFixed(2),
-          secondary: isStable ? 'Stable' : 'Detecting...',
+          primary: bpm > 0 ? bpm.toFixed(2) : '--',
+          secondary: isStable ? 'Stable' : sampleCount === 0 ? 'Ready to detect' : 'Detecting...',
           status: isStable ? 'success' : sampleCount < 3 ? 'info' : 'warning',
           deviation: null,
           label: 'BPM'

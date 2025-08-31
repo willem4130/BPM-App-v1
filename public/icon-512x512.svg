@@ -1,0 +1,5 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#6366f1" rx="51.2"/>
+  <text x="50%" y="45%" font-family="Arial, sans-serif" font-size="128px" font-weight="bold" text-anchor="middle" fill="white">BPM</text>
+  <text x="50%" y="70%" font-family="Arial, sans-serif" font-size="76.8px" text-anchor="middle" fill="#e0e7ff">120.45</text>
+</svg>

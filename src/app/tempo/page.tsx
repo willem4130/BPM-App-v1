@@ -1,273 +1,68 @@
-/**
- * Tempo Detection Page
- * 
- * Main page for high-precision BPM detection with professional-grade display.
- * Integrates AudioWorkletManager with smooth BPM display components.
- * 
- * Features:
- * - Real-time BPM detection with 2-decimal precision
- * - Multiple display modes (Live, Target, Range)
- * - High contrast themes for stage visibility
- * - Confidence indicators and stability metrics
- * - Fullscreen mode for performance use
- * - Mobile-optimized responsive design
- */
-
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { createAudioWorkletManager } from '../../lib/audio/AudioWorkletManager';
-import { useBPMSmoothing } from '../../hooks/useBPMSmoothing';
-import PrecisionBPMDisplay, { CompactBPMDisplay } from '../../components/display/PrecisionBPMDisplay';
-import ConfidenceIndicator from '../../components/display/ConfidenceIndicator';
-import TempoModeSelector from '../../components/display/TempoModeSelector';
-import TapTempo from '../../components/controls/TapTempo';
-import type { TempoData, AudioMetrics } from '../../lib/audio/AudioWorkletManager';
-import type { TempoModeConfig } from '../../components/display/TempoModeSelector';
-
-// Import the display themes CSS
-import '../../styles/display-themes.css';
-
-type Theme = 'light' | 'dark' | 'stage' | 'neon' | 'contrast';
-type DisplaySize = 'small' | 'medium' | 'large' | 'xl';
-
-interface AppState {
-  isInitialized: boolean;
-  isRunning: boolean;
-  isFullscreen: boolean;
-  error: string | null;
-  metrics: AudioMetrics | null;
-}
+import React, { useState, useEffect } from 'react';
+import { useTimeSeriesData } from '../../hooks/useTimeSeriesData';
+import { InteractiveGraphs } from '../../components/visualization/InteractiveGraphs';
+import { BPMParameterControls, BPMParameterValues } from '../../components/controls/BPMParameterControls';
+import { BPMDataExporter } from '../../components/export/BPMDataExporter';
 
 export default function TempoPage() {
-  // Audio management
-  const audioManagerRef = useRef(createAudioWorkletManager({
-    sensitivity: 0.3,
-    stabilityFactor: 0.5,
-    bufferSize: 2048,
-    sampleRate: 48000,
-    latencyHint: 'interactive'
-  }));
-
-  // BPM smoothing
-  const bpmSmoothing = useBPMSmoothing({
-    windowSize: 8,
-    maxJumpThreshold: 10,
-    minConfidence: 0.3,
-    confidenceWeight: 0.7,
-    minSamples: 3
+  const [inputSource, setInputSource] = useState<'live' | 'file' | 'youtube' | 'spacebar'>('live');
+  const [isRunning, setIsRunning] = useState(false);
+  const [currentBPM, setCurrentBPM] = useState<number | null>(null);
+  const [tapCount, setTapCount] = useState(0);
+  const [lastTapTime, setLastTapTime] = useState<number | null>(null);
+  const [showParameters, setShowParameters] = useState(false);
+  
+  // Parameter values state
+  const [parameterValues, setParameterValues] = useState<BPMParameterValues>({
+    rawBPM: {
+      sensitivity: 1.0,
+      noiseThreshold: 0.3,
+      updateRate: 10,
+    },
+    movingAverage: {
+      windowSize: 5,
+      weightDistribution: 'linear',
+      responsiveness: 0.5,
+    },
+    fiveSecondAverage: {
+      timeWindow: 5,
+      updateFrequency: 2,
+      weightMode: 'linear',
+    },
   });
 
-  // App state
-  const [appState, setAppState] = useState<AppState>({
-    isInitialized: false,
-    isRunning: false,
-    isFullscreen: false,
-    error: null,
-    metrics: null
-  });
+  // Time series data management
+  const {
+    addDataPoint,
+    getViewportData,
+    currentZoom,
+    setZoom,
+    panViewport,
+    enableAutoScroll,
+    clearData,
+    getStatistics
+  } = useTimeSeriesData();
 
-  // Display configuration
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [displaySize, setDisplaySize] = useState<DisplaySize>('large');
-  const [showConfidence, setShowConfidence] = useState(true);
-  const [showTrend, setShowTrend] = useState(true);
-  const [showRaw, setShowRaw] = useState(false);
-
-  // Tempo mode configuration
-  const [modeConfig, setModeConfig] = useState<TempoModeConfig>({
-    mode: 'live',
-    targetBPM: 120,
-    tolerance: 5,
-    rangeMin: 100,
-    rangeMax: 140
-  });
-
-  // Settings panel visibility
-  const [showSettings, setShowSettings] = useState(false);
-
-  // Handle tap tempo BPM change
-  const handleTapTempoBPM = useCallback((bpm: number) => {
-    setModeConfig(prev => ({
-      ...prev,
-      mode: 'target',
-      targetBPM: Math.round(bpm),
-      tolerance: prev.tolerance || 5
-    }));
-  }, []);
-
-  // Initialize audio system
-  const initializeAudio = useCallback(async () => {
-    try {
-      setAppState(prev => ({ ...prev, error: null }));
-      
-      await audioManagerRef.current.initialize();
-      
-      setAppState(prev => ({ 
-        ...prev, 
-        isInitialized: true 
-      }));
-      
-    } catch (error) {
-      console.error('Failed to initialize audio:', error);
-      setAppState(prev => ({ 
-        ...prev, 
-        error: `Failed to initialize audio: ${error}`,
-        isInitialized: false
-      }));
-    }
-  }, []);
-
-  // Start audio processing
-  const startAudio = useCallback(async () => {
-    if (!appState.isInitialized) {
-      await initializeAudio();
-    }
-
-    try {
-      setAppState(prev => ({ ...prev, error: null }));
-      bpmSmoothing.reset();
-
-      await audioManagerRef.current.start(
-        // Tempo callback
-        (tempoData: TempoData) => {
-          bpmSmoothing.updateBPM(tempoData);
-        },
-        // Onset callback
-        (onsetData) => {
-          // Could be used for additional tempo analysis
-          console.log('Onset detected:', onsetData);
-        },
-        // Error callback
-        (error: Error) => {
-          console.error('Audio processing error:', error);
-          setAppState(prev => ({ 
-            ...prev, 
-            error: `Audio error: ${error.message}`,
-            isRunning: false
-          }));
-        },
-        // Metrics callback
-        (metrics: AudioMetrics) => {
-          setAppState(prev => ({ ...prev, metrics }));
-        }
-      );
-
-      setAppState(prev => ({ 
-        ...prev, 
-        isRunning: true 
-      }));
-
-    } catch (error) {
-      console.error('Failed to start audio processing:', error);
-      setAppState(prev => ({ 
-        ...prev, 
-        error: `Failed to start audio: ${error}`,
-        isRunning: false
-      }));
-    }
-  }, [appState.isInitialized, initializeAudio, bpmSmoothing]);
-
-  // Stop audio processing
-  const stopAudio = useCallback(async () => {
-    try {
-      await audioManagerRef.current.stop();
-      setAppState(prev => ({ 
-        ...prev, 
-        isRunning: false,
-        metrics: null
-      }));
-    } catch (error) {
-      console.error('Failed to stop audio:', error);
-      setAppState(prev => ({ 
-        ...prev, 
-        error: `Failed to stop audio: ${error}`
-      }));
-    }
-  }, []);
-
-  // Toggle fullscreen
-  const toggleFullscreen = useCallback(async () => {
-    if (!document.fullscreenElement) {
-      try {
-        await document.documentElement.requestFullscreen();
-        setAppState(prev => ({ ...prev, isFullscreen: true }));
-      } catch (error) {
-        console.error('Failed to enter fullscreen:', error);
-      }
-    } else {
-      try {
-        await document.exitFullscreen();
-        setAppState(prev => ({ ...prev, isFullscreen: false }));
-      } catch (error) {
-        console.error('Failed to exit fullscreen:', error);
-      }
-    }
-  }, []);
-
-  // Handle fullscreen change events
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setAppState(prev => ({ 
-        ...prev, 
-        isFullscreen: !!document.fullscreenElement 
-      }));
-    };
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      audioManagerRef.current.stop().catch(console.error);
-    };
-  }, []);
-
-  // Keyboard shortcuts
+  // Handle spacebar for tap tempo
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement) return;
-
-      switch (event.key.toLowerCase()) {
-        case ' ':
-          // Only handle spacebar for start/stop if not in target mode or settings are closed
-          // TapTempo component handles spacebar when in target mode and settings are open
-          if (modeConfig.mode !== 'target' || !showSettings) {
-            event.preventDefault();
-            if (appState.isRunning) {
-              stopAudio();
-            } else {
-              startAudio();
-            }
+      if (inputSource === 'spacebar' && event.code === 'Space') {
+        event.preventDefault();
+        
+        const now = Date.now();
+        if (lastTapTime) {
+          const interval = now - lastTapTime;
+          if (interval > 200 && interval < 2000) { // Valid tempo range
+            const bpm = 60000 / interval;
+            setCurrentBPM(bpm);
+            // Add to time series data with high confidence for manual taps
+            addDataPoint(bpm, 0.95);
           }
-          break;
-        case 'f':
-          event.preventDefault();
-          toggleFullscreen();
-          break;
-        case 's':
-          event.preventDefault();
-          setShowSettings(prev => !prev);
-          break;
-        case '1':
-          setTheme('dark');
-          break;
-        case '2':
-          setTheme('light');
-          break;
-        case '3':
-          setTheme('stage');
-          break;
-        case '4':
-          setTheme('neon');
-          break;
-        case '5':
-          setTheme('contrast');
-          break;
+        }
+        setLastTapTime(now);
+        setTapCount(prev => prev + 1);
       }
     };
 
@@ -275,301 +70,375 @@ export default function TempoPage() {
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
     };
-  }, [appState.isRunning, startAudio, stopAudio, toggleFullscreen, modeConfig.mode, showSettings]);
+  }, [inputSource, lastTapTime, addDataPoint]);
 
-  // Theme class
-  const themeClass = `bpm-theme-${theme}`;
+  // Simulate live audio for demo (using parameter values)
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    
+    if (isRunning && inputSource === 'live') {
+      let simulatedBPM = 120;
+      const updateRate = parameterValues.rawBPM.updateRate;
+      const sensitivity = parameterValues.rawBPM.sensitivity;
+      const noiseThreshold = parameterValues.rawBPM.noiseThreshold;
+      
+      interval = setInterval(() => {
+        const variation = (Math.random() - 0.5) * 4 * sensitivity;
+        simulatedBPM = Math.max(60, Math.min(200, simulatedBPM + variation));
+        setCurrentBPM(simulatedBPM);
+        
+        // Simulate confidence based on noise threshold
+        const baseConfidence = 0.7 + Math.random() * 0.3;
+        const confidence = Math.max(noiseThreshold, baseConfidence);
+        
+        addDataPoint(simulatedBPM, confidence);
+      }, 1000 / updateRate);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isRunning, inputSource, parameterValues, addDataPoint]);
+
+  const resetTapTempo = () => {
+    setTapCount(0);
+    setLastTapTime(null);
+    setCurrentBPM(null);
+    clearData();
+  };
+
+  // Get current viewport data for graphs
+  const viewportData = getViewportData();
+  const stats = getStatistics();
+
+  // Calculate smoothed values for display
+  const latestPoint = viewportData.points[viewportData.points.length - 1];
+  const movingAvgBPM = latestPoint?.movingAverage;
+  const exponentialSmoothingBPM = latestPoint?.exponentialSmoothing;
+  const fiveSecAvgBPM = latestPoint?.fiveSecondAverage;
 
   return (
-    <div className={`min-h-screen transition-all duration-300 ${themeClass}`}>
-      {/* Main Display */}
-      <div className="relative">
-        <PrecisionBPMDisplay
-          data={bpmSmoothing.data}
-          modeConfig={modeConfig}
-          size={displaySize}
-          theme={theme}
-          showConfidence={showConfidence}
-          showTrend={showTrend}
-          showRaw={showRaw}
-          fullscreen={appState.isFullscreen}
-          className={appState.isFullscreen ? '' : 'min-h-screen'}
-        />
-
-        {/* Control Panel - Hidden in fullscreen */}
-        {!appState.isFullscreen && (
-          <div className="absolute top-4 left-4 right-4 z-10">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              {/* Left controls */}
-              <div className="flex items-center gap-3">
-                {/* Start/Stop button */}
-                <button
-                  onClick={appState.isRunning ? stopAudio : startAudio}
-                  disabled={appState.isRunning && !appState.isInitialized}
-                  className={`
-                    px-6 py-3 rounded-lg font-semibold transition-all duration-200
-                    ${appState.isRunning 
-                      ? 'bg-red-600 hover:bg-red-700 text-white' 
-                      : 'bg-green-600 hover:bg-green-700 text-white'
-                    }
-                    disabled:opacity-50 disabled:cursor-not-allowed
-                    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-                  `}
-                  aria-label={appState.isRunning ? 'Stop tempo detection' : 'Start tempo detection'}
-                >
-                  {appState.isRunning ? '⏹ Stop' : '▶ Start'}
-                </button>
-
-                {/* Status indicator */}
-                <div className={`
-                  px-3 py-2 rounded-lg text-sm font-medium
-                  ${appState.isRunning 
-                    ? 'bg-green-600/20 text-green-400 border border-green-600/30' 
-                    : 'bg-gray-600/20 text-gray-400 border border-gray-600/30'
-                  }
-                `}>
-                  {appState.isRunning ? 'Detecting' : 'Stopped'}
-                </div>
-              </div>
-
-              {/* Right controls */}
-              <div className="flex items-center gap-3">
-                {/* Settings toggle */}
-                <button
-                  onClick={() => setShowSettings(prev => !prev)}
-                  className="p-2 rounded-lg bg-gray-600/20 hover:bg-gray-600/30 transition-colors"
-                  aria-label="Toggle settings"
-                >
-                  ⚙️
-                </button>
-
-                {/* Fullscreen toggle */}
-                <button
-                  onClick={toggleFullscreen}
-                  className="p-2 rounded-lg bg-gray-600/20 hover:bg-gray-600/30 transition-colors"
-                  aria-label="Toggle fullscreen"
-                >
-                  {appState.isFullscreen ? '🗗' : '🗖'}
-                </button>
-              </div>
-            </div>
+    <div 
+      className="min-h-screen text-white"
+      style={{
+        background: 'linear-gradient(to bottom right, rgb(17, 24, 39), rgb(30, 58, 138), rgb(88, 28, 135))',
+        minHeight: '100vh'
+      }}
+    >
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem 1rem' }}>
+        
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+          <div>
+            <h1 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: 'white', marginBottom: '0.5rem' }}>Professional BPM Analysis</h1>
+            <p style={{ color: 'rgb(209, 213, 219)' }}>Real-time tempo detection with advanced smoothing algorithms</p>
           </div>
-        )}
-
-        {/* Compact display for fullscreen mode */}
-        {appState.isFullscreen && (
-          <div className="absolute bottom-4 right-4 z-10">
-            <div className="flex items-center gap-4">
-              <CompactBPMDisplay
-                data={bpmSmoothing.data}
-                modeConfig={modeConfig}
-                theme={theme}
-                className="bg-black/50 backdrop-blur"
-              />
-              <button
-                onClick={toggleFullscreen}
-                className="p-2 rounded-lg bg-black/50 hover:bg-black/70 backdrop-blur text-white transition-colors"
-                aria-label="Exit fullscreen"
-              >
-                🗗
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Settings Panel */}
-      {showSettings && !appState.isFullscreen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-800 rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">Settings</h2>
-              <button
-                onClick={() => setShowSettings(false)}
-                className="text-gray-400 hover:text-white text-xl"
-                aria-label="Close settings"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Display Settings */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-white">Display</h3>
-                
-                {/* Theme selector */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Theme
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['dark', 'light', 'stage', 'neon', 'contrast'] as Theme[]).map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setTheme(t)}
-                        className={`
-                          px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                          ${theme === t
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-                          }
-                        `}
-                      >
-                        {t.charAt(0).toUpperCase() + t.slice(1)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Size selector */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Display Size
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['small', 'medium', 'large', 'xl'] as DisplaySize[]).map((size) => (
-                      <button
-                        key={size}
-                        onClick={() => setDisplaySize(size)}
-                        className={`
-                          px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                          ${displaySize === size
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-                          }
-                        `}
-                      >
-                        {size.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Display options */}
-                <div className="space-y-3">
-                  <label className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      checked={showConfidence}
-                      onChange={(e) => setShowConfidence(e.target.checked)}
-                      className="form-checkbox h-4 w-4 text-blue-600"
-                    />
-                    <span className="text-sm text-gray-300">Show confidence indicator</span>
-                  </label>
-                  
-                  <label className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      checked={showTrend}
-                      onChange={(e) => setShowTrend(e.target.checked)}
-                      className="form-checkbox h-4 w-4 text-blue-600"
-                    />
-                    <span className="text-sm text-gray-300">Show trend indicators</span>
-                  </label>
-                  
-                  <label className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      checked={showRaw}
-                      onChange={(e) => setShowRaw(e.target.checked)}
-                      className="form-checkbox h-4 w-4 text-blue-600"
-                    />
-                    <span className="text-sm text-gray-300">Show raw BPM (debug)</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Tempo Mode Settings */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-white">Detection Mode</h3>
-                <TempoModeSelector
-                  config={modeConfig}
-                  onConfigChange={setModeConfig}
-                  compact={true}
-                />
-
-                {/* Tap Tempo for Target Mode */}
-                {modeConfig.mode === 'target' && (
-                  <div className="bg-gray-700 rounded-lg p-4">
-                    <h4 className="text-md font-medium text-white mb-3">Tap Tempo</h4>
-                    <p className="text-sm text-gray-300 mb-4">
-                      Tap the button or use spacebar to set the target BPM
-                    </p>
-                    <TapTempo
-                      onBPMChange={handleTapTempoBPM}
-                      targetBPM={modeConfig.targetBPM}
-                      size="medium"
-                      theme={theme}
-                      showDetails={true}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* System Information */}
-            {appState.metrics && (
-              <div className="mt-6 pt-6 border-t border-gray-700">
-                <h3 className="text-lg font-semibold text-white mb-3">System Info</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div>
-                    <div className="text-gray-400">Latency</div>
-                    <div className="text-white font-mono">{appState.metrics.latency.toFixed(1)}ms</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400">Sample Rate</div>
-                    <div className="text-white font-mono">{appState.metrics.sampleRate}Hz</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400">Buffer Size</div>
-                    <div className="text-white font-mono">{appState.metrics.bufferSize}</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400">Processor</div>
-                    <div className="text-white font-mono">{appState.metrics.isWorklet ? 'AudioWorklet' : 'ScriptProcessor'}</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Keyboard shortcuts */}
-            <div className="mt-6 pt-6 border-t border-gray-700">
-              <h3 className="text-lg font-semibold text-white mb-3">Keyboard Shortcuts</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-300">
-                <div><kbd className="bg-gray-700 px-1 rounded">Space</kbd> Start/Stop detection{modeConfig.mode === 'target' ? ' / Tap tempo' : ''}</div>
-                <div><kbd className="bg-gray-700 px-1 rounded">F</kbd> Toggle fullscreen</div>
-                <div><kbd className="bg-gray-700 px-1 rounded">S</kbd> Toggle settings</div>
-                <div><kbd className="bg-gray-700 px-1 rounded">1-5</kbd> Switch themes</div>
-                {modeConfig.mode === 'target' && (
-                  <>
-                    <div><kbd className="bg-gray-700 px-1 rounded">Enter</kbd> Tap tempo</div>
-                    <div><kbd className="bg-gray-700 px-1 rounded">Esc</kbd> Reset tap tempo</div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Error Display */}
-      {appState.error && (
-        <div className="fixed bottom-4 right-4 z-40 max-w-md p-4 bg-red-900 border border-red-600 rounded-lg">
-          <div className="flex items-start justify-between">
-            <div>
-              <h4 className="font-semibold text-red-200">Error</h4>
-              <p className="text-red-100 text-sm mt-1">{appState.error}</p>
-            </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <BPMDataExporter data={viewportData} />
             <button
-              onClick={() => setAppState(prev => ({ ...prev, error: null }))}
-              className="text-red-300 hover:text-red-100 ml-4"
+              onClick={() => setShowParameters(!showParameters)}
+              style={{
+                padding: '0.5rem 1rem',
+                fontSize: '0.875rem',
+                borderRadius: '0.5rem',
+                border: '1px solid',
+                transition: 'all 0.2s',
+                backgroundColor: showParameters ? 'rgb(37, 99, 235)' : 'rgb(55, 65, 81)',
+                color: showParameters ? 'white' : 'rgb(209, 213, 219)',
+                borderColor: showParameters ? 'rgb(37, 99, 235)' : 'rgb(75, 85, 99)',
+                cursor: 'pointer'
+              }}
             >
-              ✕
+              <svg style={{ width: '1rem', height: '1rem', display: 'inline-block', marginRight: '0.5rem' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4" />
+              </svg>
+              Parameters
             </button>
           </div>
         </div>
-      )}
+
+        {/* Input Source Tabs */}
+        <div 
+          className="rounded-lg p-4 mb-6"
+          style={{
+            backgroundColor: 'rgba(31, 41, 55, 0.5)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)'
+          }}
+        >
+          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+            {[
+              { key: 'live', label: '🎤 Live Audio', desc: 'Real-time microphone input' },
+              { key: 'file', label: '📁 Audio File', desc: 'Upload audio file for analysis' },
+              { key: 'youtube', label: '📺 YouTube', desc: 'Analyze YouTube video audio' },
+              { key: 'spacebar', label: '⌨️ Tap Tempo', desc: 'Manual tempo tapping' }
+            ].map(({ key, label, desc }) => (
+              <button
+                key={key}
+                onClick={() => setInputSource(key as any)}
+                style={{
+                  flex: '1',
+                  padding: '0.75rem 1rem',
+                  borderRadius: '0.5rem',
+                  border: '1px solid',
+                  textAlign: 'left',
+                  transition: 'all 0.2s',
+                  cursor: 'pointer',
+                  backgroundColor: inputSource === key ? 'rgb(37, 99, 235)' : 'rgba(55, 65, 81, 0.5)',
+                  borderColor: inputSource === key ? 'rgb(59, 130, 246)' : 'rgb(75, 85, 99)',
+                  color: inputSource === key ? 'white' : 'rgb(209, 213, 219)'
+                }}
+                onMouseEnter={(e) => {
+                  if (inputSource !== key) {
+                    e.currentTarget.style.backgroundColor = 'rgba(75, 85, 99, 0.5)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (inputSource !== key) {
+                    e.currentTarget.style.backgroundColor = 'rgba(55, 65, 81, 0.5)';
+                  }
+                }}
+              >
+                <div className="font-medium text-sm">{label}</div>
+                <div className="text-xs text-gray-400">{desc}</div>
+              </button>
+            ))}
+          </div>
+
+          {/* Input-specific controls */}
+          {inputSource === 'live' && (
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-medium mb-1">Live Audio Detection</h3>
+                <p className="text-sm text-gray-400">
+                  {isRunning ? 'Processing audio input...' : 'Click Start to begin detection'}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsRunning(!isRunning)}
+                className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+                  isRunning
+                    ? 'bg-red-600 hover:bg-red-700 text-white'
+                    : 'bg-green-600 hover:bg-green-700 text-white'
+                }`}
+              >
+                {isRunning ? 'Stop Detection' : 'Start Detection'}
+              </button>
+            </div>
+          )}
+
+          {inputSource === 'spacebar' && (
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-medium mb-1">Tap Tempo Mode</h3>
+                <p className="text-sm text-gray-400">
+                  Press spacebar to the beat. Taps: {tapCount}
+                  {tapCount >= 2 && currentBPM && (
+                    <span className="text-blue-400 ml-2">
+                      Current: {currentBPM.toFixed(2)} BPM
+                    </span>
+                  )}
+                </p>
+              </div>
+              <button
+                onClick={resetTapTempo}
+                className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg font-medium transition-colors"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          {inputSource === 'file' && (
+            <div className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
+              <div className="text-4xl mb-2">📁</div>
+              <h3 className="font-medium mb-1">Upload Audio File</h3>
+              <p className="text-sm text-gray-400 mb-4">Supports MP3, WAV, M4A formats</p>
+              <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                Choose File
+              </button>
+            </div>
+          )}
+
+          {inputSource === 'youtube' && (
+            <div>
+              <h3 className="font-medium mb-2">YouTube URL Analysis</h3>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Paste YouTube URL here..."
+                  className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400"
+                />
+                <button className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium">
+                  Analyze
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '1.5rem' }}>
+          {/* Main Content Area */}
+          <div style={{ gridColumn: showParameters ? 'span 8' : 'span 12', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            
+            {/* BPM Display */}
+            <div 
+              className="rounded-lg p-6"
+              style={{
+                backgroundColor: 'rgba(31, 41, 55, 0.5)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)'
+              }}
+            >
+              <div className="text-center">
+                <div className="text-8xl font-bold text-white mb-2 font-mono">
+                  {currentBPM ? currentBPM.toFixed(2) : '---.--'}
+                </div>
+                <div className="text-xl text-gray-300 mb-4">BPM</div>
+                
+                {/* Confidence and Stability Indicators */}
+                {latestPoint && (
+                  <div className="flex justify-center gap-8 text-sm">
+                    <div className="text-center">
+                      <div className="text-2xl font-mono text-yellow-400">
+                        {(latestPoint.confidence * 100).toFixed(2)}%
+                      </div>
+                      <div className="text-gray-400">Confidence</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-mono text-purple-400">
+                        {(latestPoint.tempoStability * 100).toFixed(2)}%
+                      </div>
+                      <div className="text-gray-400">Stability</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Statistics Bar */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.75rem' }}>
+              {[
+                { label: 'Raw BPM', value: currentBPM?.toFixed(2) || '--', color: 'rgb(248, 113, 113)' },
+                { label: 'Moving Avg', value: movingAvgBPM?.toFixed(2) || '--', color: 'rgb(96, 165, 250)' },
+                { label: 'Exp Smooth', value: exponentialSmoothingBPM?.toFixed(2) || '--', color: 'rgb(251, 191, 36)' },
+                { label: '5-Sec Avg', value: fiveSecAvgBPM?.toFixed(2) || '--', color: 'rgb(52, 211, 153)' },
+                { label: 'Min/Max', value: stats.minBPM > 0 ? `${stats.minBPM.toFixed(0)}/${stats.maxBPM.toFixed(0)}` : '--', color: 'rgb(156, 163, 175)' },
+                { label: 'Beat Count', value: stats.beatCount?.toString() || '--', color: 'rgb(251, 146, 60)' },
+              ].map((stat, index) => (
+                <div 
+                  key={index} 
+                  style={{
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem',
+                    textAlign: 'center',
+                    backgroundColor: 'rgba(31, 41, 55, 0.3)',
+                    backdropFilter: 'blur(2px)',
+                    WebkitBackdropFilter: 'blur(2px)'
+                  }}
+                >
+                  <div style={{ fontSize: '1.125rem', fontFamily: 'monospace', fontWeight: 'bold', color: stat.color }}>
+                    {stat.value}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'rgb(156, 163, 175)' }}>{stat.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Interactive Time-Series Graphs */}
+            <div 
+              className="rounded-lg p-4"
+              style={{
+                backgroundColor: 'rgba(31, 41, 55, 0.5)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)'
+              }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-white">
+                  BPM Time Series Analysis
+                </h3>
+                <div className="flex items-center gap-2 text-sm text-gray-400">
+                  <span>{currentZoom} view</span>
+                  <span>•</span>
+                  <span>{viewportData.points.length} data points</span>
+                </div>
+              </div>
+              
+              <div className="h-80">
+                <InteractiveGraphs
+                  data={viewportData}
+                  currentZoom={currentZoom}
+                  onZoomChange={setZoom}
+                  onPan={panViewport}
+                  onAutoScroll={enableAutoScroll}
+                  className="w-full h-full"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Parameter Controls Sidebar */}
+          {showParameters && (
+            <div className="col-span-4">
+              <div 
+                className="rounded-lg p-4 sticky top-6"
+                style={{
+                  backgroundColor: 'rgba(31, 41, 55, 0.5)',
+                  backdropFilter: 'blur(4px)',
+                  WebkitBackdropFilter: 'blur(4px)'
+                }}
+              >
+                <BPMParameterControls
+                  values={parameterValues}
+                  onChange={setParameterValues}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Status Bar */}
+        <div 
+          className="mt-6 rounded-lg p-3 flex items-center justify-between text-sm"
+          style={{
+            backgroundColor: 'rgba(31, 41, 55, 0.3)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)'
+          }}
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${
+                isRunning || (inputSource === 'spacebar' && tapCount > 0)
+                  ? 'bg-green-500 animate-pulse' 
+                  : 'bg-gray-500'
+              }`}></div>
+              <span className="text-gray-300">
+                {isRunning 
+                  ? 'Active Detection' 
+                  : inputSource === 'spacebar' && tapCount > 0
+                  ? 'Tap Tempo Active'
+                  : 'Standby'
+                }
+              </span>
+            </div>
+            
+            {stats.avgBPM > 0 && (
+              <div className="text-gray-400">
+                Avg: {stats.avgBPM.toFixed(2)} BPM • 
+                Conf: {stats.avgConfidence.toFixed(2)}% • 
+                Stab: {stats.avgStability.toFixed(2)}%
+              </div>
+            )}
+          </div>
+          
+          <div className="flex items-center gap-2 text-gray-400">
+            <span>Professional BPM Analysis v1.0</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

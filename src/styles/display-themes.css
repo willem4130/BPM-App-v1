@@ -20,7 +20,7 @@
   --bpm-light-primary: #1e293b;
   --bpm-light-secondary: #64748b;
   --bpm-light-accent: #3b82f6;
-  --bmp-light-success: #059669;
+  --bpm-light-success: #059669;
   --bpm-light-warning: #d97706;
   --bpm-light-error: #dc2626;
   
@@ -57,7 +57,7 @@
   /* High Contrast Theme - Accessibility */
   --bpm-contrast-bg: #000000;
   --bpm-contrast-surface: #000000;
-  --bmp-contrast-primary: #ffffff;
+  --bpm-contrast-primary: #ffffff;
   --bpm-contrast-secondary: #ffffff;
   --bpm-contrast-accent: #ffff00;
   --bpm-contrast-success: #00ff00;
@@ -92,7 +92,7 @@
   --bpm-primary: var(--bpm-light-primary);
   --bpm-secondary: var(--bpm-light-secondary);
   --bpm-accent: var(--bpm-light-accent);
-  --bpm-success: var(--bmp-light-success);
+  --bpm-success: var(--bpm-light-success);
   --bpm-warning: var(--bpm-light-warning);
   --bpm-error: var(--bpm-light-error);
   --bpm-text-shadow: var(--bpm-text-shadow-light);
@@ -130,7 +130,7 @@
   --bpm-warning: var(--bpm-stage-warning);
   --bpm-error: var(--bpm-stage-error);
   --bpm-text-shadow: var(--bpm-text-shadow-stage);
-  --bmp-glow: none;
+  --bpm-glow: none;
   
   background-color: var(--bpm-bg);
   color: var(--bpm-primary);
@@ -174,7 +174,7 @@
   --bpm-text-shadow: none;
   --bpm-glow: none;
   
-  background-color: var(--bmp-bg);
+  background-color: var(--bpm-bg);
   color: var(--bpm-primary);
   
   /* Ensure maximum contrast ratios */
@@ -216,7 +216,7 @@
 
 .bpm-status-info {
   color: var(--bpm-accent);
-  text-shadow: var(--bmp-text-shadow);
+  text-shadow: var(--bpm-text-shadow);
 }
 
 /* Surface elements (cards, panels) */
@@ -284,7 +284,7 @@
   animation: bpmNeonGlow 3s ease-in-out infinite alternate;
 }
 
-@keyframes bmpNeonGlow {
+@keyframes bpmNeonGlow {
   from {
     text-shadow: 
       0 0 5px currentColor,
@@ -301,7 +301,7 @@
 }
 
 /* Breathing animation for detecting state */
-.bmp-detecting-breathe {
+.bpm-detecting-breathe {
   animation: bpmDetectingBreathe 1.5s ease-in-out infinite;
 }
 
@@ -322,7 +322,7 @@
 
 .bpm-trend-down {
   color: var(--bpm-warning);
-  animation: bmpTrendDown 0.5s ease-out;
+  animation: bpmTrendDown 0.5s ease-out;
 }
 
 .bpm-trend-stable {
@@ -418,7 +418,7 @@
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   .bpm-display-primary,
-  .bmp-display-secondary {
+  .bpm-display-secondary {
     font-weight: 700;
     text-shadow: none;
   }

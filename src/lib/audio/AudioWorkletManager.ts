@@ -90,14 +90,85 @@ export class AudioWorkletManager {
       latencyHint: config.latencyHint ?? 'interactive'
     };
   }
+
+  /**
+   * Safely extract error message from any error type
+   */
+  private safeErrorMessage(error: unknown): string {
+    try {
+      // Handle Error instances
+      if (error instanceof Error) {
+        return error.message;
+      }
+      
+      // Handle DOMException - use safer approach
+      if (error && typeof error === 'object' && error !== null) {
+        try {
+          // Check for DOMException name safely
+          const errorObj = error as Record<string, any>;
+          const name = errorObj.name;
+          
+          if (typeof name === 'string') {
+            switch (name) {
+              case 'NotAllowedError':
+                return 'Microphone access denied';
+              case 'NotFoundError':
+                return 'No microphone found';
+              case 'NotSupportedError':
+                return 'Audio capture not supported';
+              case 'SecurityError':
+                return 'Security error: microphone access blocked';
+              case 'OverconstrainedError':
+                return 'Audio constraints cannot be satisfied';
+              default:
+                // Try to get message safely
+                const message = errorObj.message;
+                if (typeof message === 'string' && message.length > 0) {
+                  return message;
+                }
+                return `${name} error`;
+            }
+          }
+          
+          // Try to get message property directly
+          const message = errorObj.message;
+          if (typeof message === 'string' && message.length > 0) {
+            return message;
+          }
+        } catch (extractError) {
+          // Ignore extraction errors and fall through
+          console.warn('Error extracting message from error object:', extractError);
+        }
+      }
+      
+      // Handle string errors
+      if (typeof error === 'string') {
+        return error;
+      }
+      
+      // Fallback for any other type
+      return 'An unknown error occurred during audio processing';
+    } catch (outerError) {
+      // If all else fails, return a safe default
+      console.warn('Error in safeErrorMessage:', outerError);
+      return 'Error details could not be extracted safely';
+    }
+  }
   
   /**
    * Initialize the audio system
    */
   async initialize(): Promise<void> {
     try {
+      // Get the appropriate AudioContext constructor (handle vendor prefixes)
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      
+      if (!AudioContextClass) {
+        throw new Error('AudioContext is not supported in this browser');
+      }
+      
       // Create audio context with low latency configuration
-      this.audioContext = new AudioContext({
+      this.audioContext = new AudioContextClass({
         latencyHint: this.config.latencyHint,
         sampleRate: this.config.sampleRate
       });
@@ -115,7 +186,8 @@ export class AudioWorkletManager {
       });
       
     } catch (error) {
-      const audioError = new Error(`Failed to initialize audio context: ${error}`);
+      const errorMessage = this.safeErrorMessage(error);
+      const audioError = new Error(`Failed to initialize audio context: ${errorMessage}`);
       this.handleError(audioError);
       throw audioError;
     }
@@ -146,6 +218,11 @@ export class AudioWorkletManager {
         await this.initialize();
       }
       
+      // Ensure AudioContext is initialized
+      if (!this.audioContext) {
+        throw new Error('AudioContext failed to initialize');
+      }
+      
       // Request microphone access
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -157,10 +234,10 @@ export class AudioWorkletManager {
       });
       
       // Create source node
-      this.sourceNode = this.audioContext!.createMediaStreamSource(this.mediaStream);
+      this.sourceNode = this.audioContext.createMediaStreamSource(this.mediaStream);
       
       // Create analyser for additional audio analysis
-      this.analyserNode = this.audioContext!.createAnalyser();
+      this.analyserNode = this.audioContext.createAnalyser();
       this.analyserNode.fftSize = 2048;
       this.analyserNode.smoothingTimeConstant = 0;
       
@@ -186,7 +263,8 @@ export class AudioWorkletManager {
       
     } catch (error) {
       await this.cleanup();
-      const startError = new Error(`Failed to start audio processing: ${error}`);
+      const errorMessage = this.safeErrorMessage(error);
+      const startError = new Error(`Failed to start audio processing: ${errorMessage}`);
       this.handleError(startError);
       throw startError;
     }
@@ -217,17 +295,23 @@ export class AudioWorkletManager {
       const workletNode = this.processorNode as AudioWorkletNode;
       
       if (newConfig.sensitivity !== undefined) {
-        workletNode.parameters.get('sensitivity')?.setValueAtTime(
-          newConfig.sensitivity,
-          this.audioContext!.currentTime
-        );
+        const sensitivityParam = workletNode.parameters.get('sensitivity');
+        if (sensitivityParam && this.audioContext) {
+          sensitivityParam.setValueAtTime(
+            newConfig.sensitivity,
+            this.audioContext.currentTime
+          );
+        }
       }
       
       if (newConfig.stabilityFactor !== undefined) {
-        workletNode.parameters.get('stabilityFactor')?.setValueAtTime(
-          newConfig.stabilityFactor,
-          this.audioContext!.currentTime
-        );
+        const stabilityParam = workletNode.parameters.get('stabilityFactor');
+        if (stabilityParam && this.audioContext) {
+          stabilityParam.setValueAtTime(
+            newConfig.stabilityFactor,
+            this.audioContext.currentTime
+          );
+        }
       }
     }
     
@@ -274,14 +358,21 @@ export class AudioWorkletManager {
       const workletNode = this.processorNode as AudioWorkletNode;
       
       // Set initial parameters
-      workletNode.parameters.get('sensitivity')?.setValueAtTime(
-        this.config.sensitivity,
-        this.audioContext.currentTime
-      );
-      workletNode.parameters.get('stabilityFactor')?.setValueAtTime(
-        this.config.stabilityFactor,
-        this.audioContext.currentTime
-      );
+      const sensitivityParam = workletNode.parameters.get('sensitivity');
+      if (sensitivityParam) {
+        sensitivityParam.setValueAtTime(
+          this.config.sensitivity,
+          this.audioContext.currentTime
+        );
+      }
+      
+      const stabilityParam = workletNode.parameters.get('stabilityFactor');
+      if (stabilityParam) {
+        stabilityParam.setValueAtTime(
+          this.config.stabilityFactor,
+          this.audioContext.currentTime
+        );
+      }
       
       // Setup message handling
       workletNode.port.onmessage = this.handleWorkletMessage.bind(this);
@@ -340,7 +431,8 @@ export class AudioWorkletManager {
       console.log('🔧 ScriptProcessor fallback setup complete');
       
     } catch (error) {
-      throw new Error(`ScriptProcessor fallback failed: ${error}`);
+      const errorMessage = this.safeErrorMessage(error);
+      throw new Error(`ScriptProcessor fallback failed: ${errorMessage}`);
     }
   }
   
@@ -406,11 +498,14 @@ export class AudioWorkletManager {
         }
       }
       
-      // Schedule next monitoring cycle
-      setTimeout(monitorMetrics, 16); // ~60fps
+      // Schedule next monitoring cycle using requestAnimationFrame for better performance
+      if (this.isRunning) {
+        requestAnimationFrame(monitorMetrics);
+      }
     };
     
-    monitorMetrics();
+    // Start monitoring on next animation frame
+    requestAnimationFrame(monitorMetrics);
   }
   
   /**

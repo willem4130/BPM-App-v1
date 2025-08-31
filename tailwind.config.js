@@ -28,4 +28,8 @@ module.exports = {
     },
   },
   plugins: [],
+  // Ensure default colors are available
+  corePlugins: {
+    // Don't disable the default color palette
+  },
 }
