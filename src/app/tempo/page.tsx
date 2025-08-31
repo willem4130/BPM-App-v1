@@ -119,10 +119,10 @@ export default function TempoPage() {
 
   return (
     <div 
-      className="min-h-screen text-white"
       style={{
         background: 'linear-gradient(to bottom right, rgb(17, 24, 39), rgb(30, 58, 138), rgb(88, 28, 135))',
-        minHeight: '100vh'
+        minHeight: '100vh',
+        color: 'white'
       }}
     >
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem 1rem' }}>
@@ -160,11 +160,13 @@ export default function TempoPage() {
 
         {/* Input Source Tabs */}
         <div 
-          className="rounded-lg p-4 mb-6"
           style={{
             backgroundColor: 'rgba(31, 41, 55, 0.5)',
             backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)'
+            WebkitBackdropFilter: 'blur(4px)',
+            borderRadius: '0.5rem',
+            padding: '1rem',
+            marginBottom: '1.5rem'
           }}
         >
           <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
@@ -200,28 +202,39 @@ export default function TempoPage() {
                   }
                 }}
               >
-                <div className="font-medium text-sm">{label}</div>
-                <div className="text-xs text-gray-400">{desc}</div>
+                <div style={{ fontWeight: '500', fontSize: '0.875rem' }}>{label}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgb(156, 163, 175)' }}>{desc}</div>
               </button>
             ))}
           </div>
 
           {/* Input-specific controls */}
           {inputSource === 'live' && (
-            <div className="flex items-center justify-between">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <h3 className="font-medium mb-1">Live Audio Detection</h3>
-                <p className="text-sm text-gray-400">
+                <h3 style={{ fontWeight: '500', marginBottom: '0.25rem', color: 'white' }}>Live Audio Detection</h3>
+                <p style={{ fontSize: '0.875rem', color: 'rgb(156, 163, 175)' }}>
                   {isRunning ? 'Processing audio input...' : 'Click Start to begin detection'}
                 </p>
               </div>
               <button
                 onClick={() => setIsRunning(!isRunning)}
-                className={`px-6 py-2 rounded-lg font-medium transition-colors ${
-                  isRunning
-                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : 'bg-green-600 hover:bg-green-700 text-white'
-                }`}
+                style={{
+                  padding: '0.5rem 1.5rem',
+                  borderRadius: '0.5rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s',
+                  cursor: 'pointer',
+                  border: 'none',
+                  backgroundColor: isRunning ? 'rgb(220, 38, 38)' : 'rgb(22, 163, 74)',
+                  color: 'white'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = isRunning ? 'rgb(185, 28, 28)' : 'rgb(21, 128, 61)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = isRunning ? 'rgb(220, 38, 38)' : 'rgb(22, 163, 74)';
+                }}
               >
                 {isRunning ? 'Stop Detection' : 'Start Detection'}
               </button>
@@ -229,13 +242,13 @@ export default function TempoPage() {
           )}
 
           {inputSource === 'spacebar' && (
-            <div className="flex items-center justify-between">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <h3 className="font-medium mb-1">Tap Tempo Mode</h3>
-                <p className="text-sm text-gray-400">
+                <h3 style={{ fontWeight: '500', marginBottom: '0.25rem', color: 'white' }}>Tap Tempo Mode</h3>
+                <p style={{ fontSize: '0.875rem', color: 'rgb(156, 163, 175)' }}>
                   Press spacebar to the beat. Taps: {tapCount}
                   {tapCount >= 2 && currentBPM && (
-                    <span className="text-blue-400 ml-2">
+                    <span style={{ color: 'rgb(96, 165, 250)', marginLeft: '0.5rem' }}>
                       Current: {currentBPM.toFixed(2)} BPM
                     </span>
                   )}
@@ -243,7 +256,22 @@ export default function TempoPage() {
               </div>
               <button
                 onClick={resetTapTempo}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg font-medium transition-colors"
+                style={{
+                  padding: '0.5rem 1rem',
+                  backgroundColor: 'rgb(75, 85, 99)',
+                  color: 'white',
+                  borderRadius: '0.5rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s',
+                  cursor: 'pointer',
+                  border: 'none'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgb(107, 114, 128)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgb(75, 85, 99)';
+                }}
               >
                 Reset
               </button>
@@ -251,11 +279,30 @@ export default function TempoPage() {
           )}
 
           {inputSource === 'file' && (
-            <div className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
-              <div className="text-4xl mb-2">📁</div>
-              <h3 className="font-medium mb-1">Upload Audio File</h3>
-              <p className="text-sm text-gray-400 mb-4">Supports MP3, WAV, M4A formats</p>
-              <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+            <div style={{ 
+              border: '2px dashed rgb(75, 85, 99)', 
+              borderRadius: '0.5rem', 
+              padding: '2rem', 
+              textAlign: 'center' 
+            }}>
+              <div style={{ fontSize: '2.25rem', marginBottom: '0.5rem' }}>📁</div>
+              <h3 style={{ fontWeight: '500', marginBottom: '0.25rem', color: 'white' }}>Upload Audio File</h3>
+              <p style={{ fontSize: '0.875rem', color: 'rgb(156, 163, 175)', marginBottom: '1rem' }}>Supports MP3, WAV, M4A formats</p>
+              <button style={{
+                padding: '0.5rem 1rem',
+                backgroundColor: 'rgb(37, 99, 235)',
+                color: 'white',
+                borderRadius: '0.5rem',
+                cursor: 'pointer',
+                border: 'none',
+                transition: 'all 0.2s'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgb(29, 78, 216)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgb(37, 99, 235)';
+              }}>
                 Choose File
               </button>
             </div>
@@ -263,14 +310,37 @@ export default function TempoPage() {
 
           {inputSource === 'youtube' && (
             <div>
-              <h3 className="font-medium mb-2">YouTube URL Analysis</h3>
-              <div className="flex gap-2">
+              <h3 style={{ fontWeight: '500', marginBottom: '0.5rem', color: 'white' }}>YouTube URL Analysis</h3>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <input
                   type="text"
                   placeholder="Paste YouTube URL here..."
-                  className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400"
+                  style={{
+                    flex: '1',
+                    padding: '0.5rem 0.75rem',
+                    backgroundColor: 'rgb(55, 65, 81)',
+                    border: '1px solid rgb(75, 85, 99)',
+                    borderRadius: '0.5rem',
+                    color: 'white',
+                    outline: 'none'
+                  }}
                 />
-                <button className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium">
+                <button style={{
+                  padding: '0.5rem 1rem',
+                  backgroundColor: 'rgb(220, 38, 38)',
+                  color: 'white',
+                  borderRadius: '0.5rem',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                  border: 'none',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgb(185, 28, 28)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgb(220, 38, 38)';
+                }}>
                   Analyze
                 </button>
               </div>
@@ -284,33 +354,34 @@ export default function TempoPage() {
             
             {/* BPM Display */}
             <div 
-              className="rounded-lg p-6"
               style={{
                 backgroundColor: 'rgba(31, 41, 55, 0.5)',
                 backdropFilter: 'blur(4px)',
-                WebkitBackdropFilter: 'blur(4px)'
+                WebkitBackdropFilter: 'blur(4px)',
+                borderRadius: '0.5rem',
+                padding: '1.5rem'
               }}
             >
-              <div className="text-center">
-                <div className="text-8xl font-bold text-white mb-2 font-mono">
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: '6rem', fontWeight: 'bold', color: 'white', marginBottom: '0.5rem', fontFamily: 'monospace' }}>
                   {currentBPM ? currentBPM.toFixed(2) : '---.--'}
                 </div>
-                <div className="text-xl text-gray-300 mb-4">BPM</div>
+                <div style={{ fontSize: '1.25rem', color: 'rgb(209, 213, 219)', marginBottom: '1rem' }}>BPM</div>
                 
                 {/* Confidence and Stability Indicators */}
                 {latestPoint && (
-                  <div className="flex justify-center gap-8 text-sm">
-                    <div className="text-center">
-                      <div className="text-2xl font-mono text-yellow-400">
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', fontSize: '0.875rem' }}>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.5rem', fontFamily: 'monospace', color: 'rgb(251, 191, 36)' }}>
                         {(latestPoint.confidence * 100).toFixed(2)}%
                       </div>
-                      <div className="text-gray-400">Confidence</div>
+                      <div style={{ color: 'rgb(156, 163, 175)' }}>Confidence</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-mono text-purple-400">
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.5rem', fontFamily: 'monospace', color: 'rgb(196, 181, 253)' }}>
                         {(latestPoint.tempoStability * 100).toFixed(2)}%
                       </div>
-                      <div className="text-gray-400">Stability</div>
+                      <div style={{ color: 'rgb(156, 163, 175)' }}>Stability</div>
                     </div>
                   </div>
                 )}
@@ -348,25 +419,26 @@ export default function TempoPage() {
 
             {/* Interactive Time-Series Graphs */}
             <div 
-              className="rounded-lg p-4"
               style={{
                 backgroundColor: 'rgba(31, 41, 55, 0.5)',
                 backdropFilter: 'blur(4px)',
-                WebkitBackdropFilter: 'blur(4px)'
+                WebkitBackdropFilter: 'blur(4px)',
+                borderRadius: '0.5rem',
+                padding: '1rem'
               }}
             >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                <h3 style={{ fontSize: '1.125rem', fontWeight: '600', color: 'white' }}>
                   BPM Time Series Analysis
                 </h3>
-                <div className="flex items-center gap-2 text-sm text-gray-400">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: 'rgb(156, 163, 175)' }}>
                   <span>{currentZoom} view</span>
                   <span>•</span>
                   <span>{viewportData.points.length} data points</span>
                 </div>
               </div>
               
-              <div className="h-80">
+              <div style={{ height: '20rem' }}>
                 <InteractiveGraphs
                   data={viewportData}
                   currentZoom={currentZoom}
@@ -381,13 +453,18 @@ export default function TempoPage() {
 
           {/* Parameter Controls Sidebar */}
           {showParameters && (
-            <div className="col-span-4">
+            <div style={{ gridColumn: 'span 4' }}>
               <div 
-                className="rounded-lg p-4 sticky top-6"
                 style={{
                   backgroundColor: 'rgba(31, 41, 55, 0.5)',
                   backdropFilter: 'blur(4px)',
-                  WebkitBackdropFilter: 'blur(4px)'
+                  WebkitBackdropFilter: 'blur(4px)',
+                  borderRadius: '0.5rem',
+                  padding: '1rem',
+                  position: 'sticky',
+                  top: '1.5rem',
+                  maxHeight: '600px',
+                  overflowY: 'auto'
                 }}
               >
                 <BPMParameterControls
@@ -401,21 +478,29 @@ export default function TempoPage() {
 
         {/* Status Bar */}
         <div 
-          className="mt-6 rounded-lg p-3 flex items-center justify-between text-sm"
           style={{
             backgroundColor: 'rgba(31, 41, 55, 0.3)',
             backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)'
+            WebkitBackdropFilter: 'blur(4px)',
+            marginTop: '1.5rem',
+            borderRadius: '0.5rem',
+            padding: '0.75rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '0.875rem'
           }}
         >
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${
-                isRunning || (inputSource === 'spacebar' && tapCount > 0)
-                  ? 'bg-green-500 animate-pulse' 
-                  : 'bg-gray-500'
-              }`}></div>
-              <span className="text-gray-300">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div style={{
+                width: '0.5rem',
+                height: '0.5rem',
+                borderRadius: '50%',
+                backgroundColor: isRunning || (inputSource === 'spacebar' && tapCount > 0) ? 'rgb(34, 197, 94)' : 'rgb(107, 114, 128)',
+                animation: (isRunning || (inputSource === 'spacebar' && tapCount > 0)) ? 'pulse 2s infinite' : 'none'
+              }}></div>
+              <span style={{ color: 'rgb(209, 213, 219)' }}>
                 {isRunning 
                   ? 'Active Detection' 
                   : inputSource === 'spacebar' && tapCount > 0
@@ -426,7 +511,7 @@ export default function TempoPage() {
             </div>
             
             {stats.avgBPM > 0 && (
-              <div className="text-gray-400">
+              <div style={{ color: 'rgb(156, 163, 175)' }}>
                 Avg: {stats.avgBPM.toFixed(2)} BPM • 
                 Conf: {stats.avgConfidence.toFixed(2)}% • 
                 Stab: {stats.avgStability.toFixed(2)}%
@@ -434,7 +519,7 @@ export default function TempoPage() {
             )}
           </div>
           
-          <div className="flex items-center gap-2 text-gray-400">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'rgb(156, 163, 175)' }}>
             <span>Professional BPM Analysis v1.0</span>
           </div>
         </div>
