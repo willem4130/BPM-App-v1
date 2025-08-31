@@ -47,22 +47,49 @@ const ParameterSection: React.FC<ParameterSectionProps> = ({
   onToggle,
   children,
 }) => (
-  <div className="border border-gray-700 rounded-lg overflow-hidden bg-gray-900/50 backdrop-blur-sm">
+  <div style={{
+    border: '1px solid rgb(55, 65, 81)',
+    borderRadius: '0.5rem',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(17, 24, 39, 0.5)',
+    backdropFilter: 'blur(4px)',
+    WebkitBackdropFilter: 'blur(4px)'
+  }}>
     <button
       onClick={onToggle}
-      className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-gray-800/50 transition-colors"
+      style={{
+        width: '100%',
+        padding: '0.75rem 1rem',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        textAlign: 'left',
+        backgroundColor: 'transparent',
+        border: 'none',
+        cursor: 'pointer',
+        transition: 'background-color 0.2s',
+        color: 'white'
+      }}
+      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(31, 41, 55, 0.5)'}
+      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
     >
-      <div className="flex items-center gap-3">
-        <div 
-          className="w-3 h-3 rounded-full" 
-          style={{ backgroundColor: color }}
-        />
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{
+          width: '0.75rem',
+          height: '0.75rem',
+          borderRadius: '50%',
+          backgroundColor: color
+        }} />
+        <h3 style={{ fontSize: '0.875rem', fontWeight: '600', color: 'white', margin: 0 }}>{title}</h3>
       </div>
       <svg
-        className={`w-4 h-4 text-gray-400 transform transition-transform ${
-          isExpanded ? 'rotate-180' : ''
-        }`}
+        style={{
+          width: '1rem',
+          height: '1rem',
+          color: 'rgb(156, 163, 175)',
+          transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+          transition: 'transform 0.2s'
+        }}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -72,7 +99,12 @@ const ParameterSection: React.FC<ParameterSectionProps> = ({
     </button>
     
     {isExpanded && (
-      <div className="px-4 pb-4 space-y-3">
+      <div style={{
+        padding: '0 1rem 1rem 1rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem'
+      }}>
         {children}
       </div>
     )}
@@ -100,10 +132,10 @@ const SliderControl: React.FC<SliderControlProps> = ({
   description,
   onChange,
 }) => (
-  <div className="space-y-2">
-    <div className="flex items-center justify-between">
-      <label className="text-xs font-medium text-gray-300">{label}</label>
-      <div className="flex items-center gap-1">
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <label style={{ fontSize: '0.75rem', fontWeight: '500', color: 'rgb(209, 213, 219)' }}>{label}</label>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
         <input
           type="number"
           value={value}
@@ -111,9 +143,18 @@ const SliderControl: React.FC<SliderControlProps> = ({
           max={max}
           step={step}
           onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="w-16 px-2 py-1 text-xs bg-gray-800 border border-gray-600 rounded text-white text-right"
+          style={{
+            width: '4rem',
+            padding: '0.25rem 0.5rem',
+            fontSize: '0.75rem',
+            backgroundColor: 'rgb(31, 41, 55)',
+            border: '1px solid rgb(75, 85, 99)',
+            borderRadius: '0.25rem',
+            color: 'white',
+            textAlign: 'right'
+          }}
         />
-        {unit && <span className="text-xs text-gray-400">{unit}</span>}
+        {unit && <span style={{ fontSize: '0.75rem', color: 'rgb(156, 163, 175)' }}>{unit}</span>}
       </div>
     </div>
     
@@ -124,14 +165,19 @@ const SliderControl: React.FC<SliderControlProps> = ({
       max={max}
       step={step}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
       style={{
+        width: '100%',
+        height: '0.5rem',
+        borderRadius: '0.5rem',
+        cursor: 'pointer',
+        WebkitAppearance: 'none',
+        appearance: 'none',
         background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${((value - min) / (max - min)) * 100}%, #374151 ${((value - min) / (max - min)) * 100}%, #374151 100%)`
       }}
     />
     
     {description && (
-      <p className="text-xs text-gray-500">{description}</p>
+      <p style={{ fontSize: '0.75rem', color: 'rgb(107, 114, 128)', margin: 0 }}>{description}</p>
     )}
   </div>
 );
@@ -151,12 +197,20 @@ const SelectControl: React.FC<SelectControlProps> = ({
   description,
   onChange,
 }) => (
-  <div className="space-y-2">
-    <label className="text-xs font-medium text-gray-300">{label}</label>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+    <label style={{ fontSize: '0.75rem', fontWeight: '500', color: 'rgb(209, 213, 219)' }}>{label}</label>
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-2 py-1 text-xs bg-gray-800 border border-gray-600 rounded text-white"
+      style={{
+        width: '100%',
+        padding: '0.25rem 0.5rem',
+        fontSize: '0.75rem',
+        backgroundColor: 'rgb(31, 41, 55)',
+        border: '1px solid rgb(75, 85, 99)',
+        borderRadius: '0.25rem',
+        color: 'white'
+      }}
     >
       {options.map(option => (
         <option key={option.value} value={option.value}>
@@ -165,7 +219,7 @@ const SelectControl: React.FC<SelectControlProps> = ({
       ))}
     </select>
     {description && (
-      <p className="text-xs text-gray-500">{description}</p>
+      <p style={{ fontSize: '0.75rem', color: 'rgb(107, 114, 128)', margin: 0 }}>{description}</p>
     )}
   </div>
 );
@@ -176,7 +230,7 @@ export const BPMParameterControls: React.FC<BPMParameterControlsProps> = ({
   className = '',
 }) => {
   const [expandedSections, setExpandedSections] = useState({
-    rawBPM: false,
+    rawBPM: true,
     movingAverage: false,
     fiveSecondAverage: false,
   });
@@ -210,9 +264,18 @@ export const BPMParameterControls: React.FC<BPMParameterControlsProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-white">BPM Analysis Parameters</h2>
+    <div className={className} style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      gap: '0.75rem',
+      padding: '1rem',
+      backgroundColor: 'rgba(17, 24, 39, 0.7)',
+      borderRadius: '0.5rem',
+      height: '100%',
+      overflowY: 'auto'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <h2 style={{ fontSize: '1.125rem', fontWeight: '600', color: 'white', margin: 0 }}>BPM Analysis Parameters</h2>
         <button
           onClick={() => {
             setExpandedSections({
@@ -221,7 +284,17 @@ export const BPMParameterControls: React.FC<BPMParameterControlsProps> = ({
               fiveSecondAverage: true,
             });
           }}
-          className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+          style={{
+            fontSize: '0.75rem',
+            color: 'rgb(96, 165, 250)',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            transition: 'color 0.2s',
+            padding: '0.25rem 0.5rem'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.color = 'rgb(147, 197, 253)'}
+          onMouseLeave={(e) => e.currentTarget.style.color = 'rgb(96, 165, 250)'}
         >
           Expand All
         </button>
@@ -350,7 +423,7 @@ export const BPMParameterControls: React.FC<BPMParameterControlsProps> = ({
       </ParameterSection>
 
       {/* Reset to Defaults */}
-      <div className="pt-2">
+      <div style={{ paddingTop: '0.5rem' }}>
         <button
           onClick={() => {
             onChange({
@@ -371,7 +444,25 @@ export const BPMParameterControls: React.FC<BPMParameterControlsProps> = ({
               },
             });
           }}
-          className="w-full px-3 py-2 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white border border-gray-600 rounded transition-colors"
+          style={{
+            width: '100%',
+            padding: '0.5rem 0.75rem',
+            fontSize: '0.875rem',
+            backgroundColor: 'rgb(31, 41, 55)',
+            color: 'rgb(209, 213, 219)',
+            border: '1px solid rgb(75, 85, 99)',
+            borderRadius: '0.25rem',
+            cursor: 'pointer',
+            transition: 'all 0.2s'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgb(55, 65, 81)';
+            e.currentTarget.style.color = 'white';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgb(31, 41, 55)';
+            e.currentTarget.style.color = 'rgb(209, 213, 219)';
+          }}
         >
           Reset to Defaults
         </button>

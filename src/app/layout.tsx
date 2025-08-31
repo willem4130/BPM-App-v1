@@ -123,8 +123,8 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#1f2937" />
         <meta name="msapplication-tap-highlight" content="no" />
         
-        {/* Preload critical resources */}
-        <link rel="preload" href="/manifest.json" as="fetch" crossOrigin="anonymous" />
+        {/* Manifest link - removed preload to fix console warning */}
+        <link rel="manifest" href="/manifest.json" />
         
         {/* DNS prefetch for performance */}
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />

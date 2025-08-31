@@ -475,10 +475,9 @@ export const InteractiveGraphs: React.FC<InteractiveGraphsProps> = ({
     setTooltip(null);
   };
 
-  // Wheel zoom handler
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    
+  // Wheel zoom handler with passive event handling
+  const handleWheel = useCallback((e: React.WheelEvent<HTMLCanvasElement>) => {
+    // Don't prevent default for passive scrolling
     const zoomLevels: ZoomLevel[] = ['1min', '5min', '15min', '1hour'];
     const currentIndex = zoomLevels.indexOf(currentZoom);
     
@@ -489,7 +488,7 @@ export const InteractiveGraphs: React.FC<InteractiveGraphsProps> = ({
       // Zoom out
       onZoomChange(zoomLevels[currentIndex + 1]);
     }
-  };
+  }, [currentZoom, onZoomChange]);
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
